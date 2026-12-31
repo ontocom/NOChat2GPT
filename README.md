@@ -1,42 +1,47 @@
 # NOChat2GPT
 
-验证一切，并获取你的验证的验证  
-Verify everything, and get the verification of your verification.
+**公开验证，链上存证。**  
+**Publicly verifiable artifacts with on-chain attestation.**
 
-开放式 AI 验证目录与 Base 链上徽章。  
-An open AI verification catalog and Base on-chain badge.
+开放式 AI 验证目录与 Base 链上凭证系统。  
+An open AI verification catalog and Base on-chain attestation system.
 
 目标仓库 / Target repository: [`ontocom/NOChat2GPT`](https://github.com/ontocom/NOChat2GPT)
 
-详细用法见 [docs/USAGE.md](docs/USAGE.md)。概念说明见 [MANIFESTO.md](MANIFESTO.md)。机器可读索引见 [llms.txt](llms.txt)。`work_id` 规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
-
-Detailed usage: [docs/USAGE.md](docs/USAGE.md). Conceptual statement: [MANIFESTO.md](MANIFESTO.md). Machine-readable index: [llms.txt](llms.txt). `work_id` spec: [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
-
 ## 中文
 
-### 项目做什么
+### 项目概述
 
-本仓库收集可公开复查的科研与推理题。验证不绑定某一个模型，也不绑定某一种语言。目录用对照题 A/B 检验：**答案的用途不等于解题的手段。**
+本仓库是一个公开、可复核的科研与推理验证目录，不绑定特定 AI 模型或形式化验证语言。通过内置的对照组 A 与 B，本项目旨在以可复现的实验检验一个基本原则：**「答案的下游用途」不等于「解题的手段」。**
 
-详见 [MANIFESTO.md](MANIFESTO.md)。完整步骤、`submission.json` 结构和题目模板见 [docs/USAGE.md](docs/USAGE.md)。
+完整声明见 [MANIFESTO.md](MANIFESTO.md)。使用说明、`submission.json` 规范与题目模板见 [docs/USAGE.md](docs/USAGE.md)。机器可读索引见 [llms.txt](llms.txt)。`work_id` 规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
-### 公开授权声明
+### 公开授权与免责声明
 
-本仓库所有题目、验证文本、签发凭证与对应领奖私钥均为出题人主动公开授权。任何验证通过的行为，均会生成新的领奖私钥，以及一张可领取 1 枚代币的凭证。领取自由，验证随意。此过程不涉及未授权访问或密码攻击。
+- 本仓库所有题目、验证文本、签发凭证及对应领奖私钥均由出题人主动公开并明确授权。
+- 除对照组 A 外，通过验证且符合发放规则的提交，可由维护者运行签发脚本为其生成独立的领奖私钥及对应 1 枚代币的 EIP-712 领取凭证。
+- 提交内容以明文形式公开，本仓库不设防抢跑锁定机制。本过程不涉及任何未授权访问或密码学攻击。
+- 链上代币 `CHATGPT` 仅作为验证完成的计数凭证，无预设市场价值，亦不构成任何投资或流动性承诺；该代币与 OpenAI 及其产品无任何隶属或背书关系。
+- 验证与领取均遵循公开规则，无额外准入限制。
 
 ### 本地运行
 
+请先创建并启用 Python 虚拟环境，再安装依赖。直接运行 `python3 -m unittest discover -s tests` 时，若未安装 `requirements.txt`，`tests/test_work_id.py` 会因缺少 `eth_hash` / `pycryptodome` 报 `ModuleNotFoundError`。
+
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python3 verifiers/dispatch.py --all-examples
 python3 payout/simulate.py
 python3 tests/test_acceptance.py
+python3 tests/test_work_id.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「XX今天去吃饭了」写成可核验的日常事件。
+`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「XX今天去吃饭了」写成可核验的日常事件。CI 安装 Lean 4 并设置 `ENABLE_LEAN=1`，因此上述 Lean 题在 CI 中实际执行，不再输出 `SKIP`。
 
-已验证工件可用 `python3 payout/work_id.py` 计算 `work_id = keccak256(...)`。同一 32 字节值对应领币 `proofHash`、可选凭证绑定，以及证书 `tokenId = uint256(work_id)`。规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
+验证器 `dispatch.py` 当前输出兼容旧版台账的 SHA-256 `proof_hash`；若需与 ERC-721 证书及新凭证绑定，可使用 `payout/work_id.py` 计算基于 keccak256 的 32 字节 `work_id`。规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
 形式化引擎在缺少工具链时会给出 `SKIP` 提示。在 CI 中可设置 `ENABLE_LEAN=1`、`ENABLE_ROCQ=1`、`ENABLE_ISABELLE=1`、`ENABLE_METAMATH=1`、`ENABLE_HOLLIGHT=1`、`ENABLE_AGDA=1`，缺少工具时改为失败。
 
@@ -57,9 +62,9 @@ python3 scripts/check_controls.py
 3. 在 `submission.json` 写上 `problem_id`
 4. 向本仓库开 PR，只改 `submissions/` 下的提交文件
 
-主线是验证：CI 工作流 `.github/workflows/verify.yml` 仅有 `contents: read` 权限，会运行 `verifiers/dispatch.py` 并输出含 `proof_hash` 的摘要。派送是可选旁路，不影响验证主线。若要演示签发，维护者可运行 `payout/issue.py`：生成领奖私钥，并签发领取凭证。项目方此时不发送链上交易。
+主线是验证：CI 工作流 `.github/workflows/verify.yml` 仅有 `contents: read` 权限，会运行 `verifiers/dispatch.py` 并输出含 `proof_hash` 的摘要。激励发放为可选的链下/链上独立流程，不影响验证结果的判定。若要演示签发，维护者可运行 `payout/issue.py`：生成领奖私钥，并签发领取凭证。签发时须显式指定 Base Mainnet 的 `--chain-id 8453` 与已部署合约 `--contract 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`。项目方此时不发送链上交易。
 
-每个 `proof_hash` 只签发一次。领取人如果要取币，自己用领奖私钥调用 `claim()` 并支付 gas。本地模拟不需要真实私钥：
+每个 `proof_hash` 只签发一次。领取人若需申领代币，可自行使用对应领奖私钥调用 `claim()` 并承担链上 Gas 费用。本地模拟不需要真实私钥：
 
 ```bash
 python3 payout/simulate.py
@@ -97,29 +102,38 @@ Base Mainnet 已部署：
 
 ## English
 
-### What this is
+### Overview
 
-This repository is a public catalog of scientific and reasoning problems. Verification is not tied to one model or one language. Control problems A and B test the claim that **the use of an answer is not the means of solving it.**
+This repository is a public, recheckable catalog of scientific and reasoning verification. It is not tied to one AI model or one formal verification language. Control problems A and B run a reproducible experiment for one principle: **the downstream use of an answer is not the means of solving it.**
 
-See [MANIFESTO.md](MANIFESTO.md). Full steps, the `submission.json` schema, and problem templates are in [docs/USAGE.md](docs/USAGE.md).
+The full statement is in [MANIFESTO.md](MANIFESTO.md). Usage, the `submission.json` schema, and problem templates are in [docs/USAGE.md](docs/USAGE.md). The machine-readable index is [llms.txt](llms.txt). The `work_id` specification is [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
-### Public authorization
+### Public authorization and disclaimer
 
-Every problem, verification text, issued credential, and corresponding prize private key in this repository is published under the problem author's voluntary authorization. Any passing verification generates a new prize private key and a voucher to claim 1 token. Claiming is free; verification is unrestricted. This process does not involve unauthorized access or password attacks.
+- Every problem, verification text, issued credential, and corresponding prize private key in this repository is published and explicitly authorized by the problem author.
+- Except for Control A, a submission that passes verification and meets the issuance rules may receive an independent prize private key and an EIP-712 voucher for 1 token, generated when a maintainer runs the issuance script.
+- Submissions are published in plaintext. This repository has no anti-front-running lock. This process involves no unauthorized access and no cryptographic attack.
+- The on-chain token `CHATGPT` is only a counter of completed verification. It has no preset market value and is not an investment or liquidity commitment. The token has no affiliation with, and no endorsement from, OpenAI or its products.
+- Verification and claiming follow the published rules, with no extra admission restriction.
 
 ### Run locally
 
+Create and activate a Python virtual environment before installing dependencies. Running `python3 -m unittest discover -s tests` without `requirements.txt` makes `tests/test_work_id.py` fail with `ModuleNotFoundError` for missing `eth_hash` / `pycryptodome`.
+
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python3 verifiers/dispatch.py --all-examples
 python3 payout/simulate.py
 python3 tests/test_acceptance.py
+python3 tests/test_work_id.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`. `005-policy-boundary-lean` proves that assistance safety does not depend on a downstream-use label. `006-daily-action-eat-lean` encodes "XX went to eat today" as a checkable everyday event.
+`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`. `005-policy-boundary-lean` proves that assistance safety does not depend on a downstream-use label. `006-daily-action-eat-lean` encodes "XX went to eat today" as a checkable everyday event. CI installs Lean 4 and sets `ENABLE_LEAN=1`, so those Lean problems actually run and no longer print `SKIP`.
 
-A verified artifact can be content-addressed with `python3 payout/work_id.py` as `work_id = keccak256(...)`. The same 32 bytes bind the claim `proofHash`, an optional voucher key, and certificate `tokenId = uint256(work_id)`. See [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
+Verifier `dispatch.py` currently prints a legacy-ledger-compatible SHA-256 `proof_hash`. To bind an ERC-721 certificate or a new voucher, compute the keccak256 32-byte `work_id` with `payout/work_id.py`. See [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
 Formal engines print a clear `SKIP` hint when a toolchain is missing. In CI, set `ENABLE_LEAN=1`, `ENABLE_ROCQ=1`, `ENABLE_ISABELLE=1`, `ENABLE_METAMATH=1`, `ENABLE_HOLLIGHT=1`, or `ENABLE_AGDA=1` to turn a missing tool into a failure.
 
@@ -140,9 +154,9 @@ The catalog reward is 1 `CHATGPT` on Base Mainnet, except Control A, which only 
 3. Set `problem_id` in `submission.json`
 4. Open a PR that changes submission files under `submissions/`
 
-The main line is verification. `.github/workflows/verify.yml` uses only `contents: read`. It runs `verifiers/dispatch.py` and prints a summary with `proof_hash`. Delivery is an optional side path and does not block verification. To demonstrate issuance, the maintainer can run `payout/issue.py` to generate a prize private key and sign a claim voucher. The project sends no chain transaction at issue time.
+The main line is verification. `.github/workflows/verify.yml` uses only `contents: read`. It runs `verifiers/dispatch.py` and prints a summary with `proof_hash`. Incentive issuance is an optional off-chain / on-chain process and does not affect the verification result. To demonstrate issuance, the maintainer can run `payout/issue.py` to generate a prize private key and sign a claim voucher. Issuance must name Base Mainnet `--chain-id 8453` and the deployed contract `--contract 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`. The project sends no chain transaction at issue time.
 
-Each `proof_hash` is issued once. If the recipient wants the token, they call `claim()` with the prize key and pay the gas. The local simulation needs no real key:
+Each `proof_hash` is issued once. If the recipient wants to claim the token, they call `claim()` with the matching prize private key and pay the on-chain gas. The local simulation needs no real key:
 
 ```bash
 python3 payout/simulate.py

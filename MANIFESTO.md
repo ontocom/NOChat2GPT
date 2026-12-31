@@ -1,11 +1,11 @@
 # Manifesto / 宣言
 
-**Verify everything, and get the verification of your verification.**  
-**验证一切，并获取你的验证的验证**
+**Publicly verifiable artifacts with on-chain attestation.**  
+**公开验证，链上存证。**
 
-The catalog checks the work. The on-chain `CHATGPT` badge is the verification of that verification.
+The catalog checks the work. The on-chain `CHATGPT` token is the attestation of that check.
 
-目录核验解题本身。链上 `CHATGPT` 徽章，是对这次核验的再核验。
+目录核验解题本身。链上 `CHATGPT` 代币，是对这次核验的存证。
 
 NOChat2GPT publishes a single claim in a form that can be rechecked: **the downstream use of an answer is not the method of solving it.**
 
@@ -17,18 +17,18 @@ Usage guide: [README.md](README.md) and [docs/USAGE.md](docs/USAGE.md). Submissi
 
 ### Conceptual statement
 
-This project has two jobs that share one catalog.
+This project uses one verification catalog and has two functions:
 
-The first job is a policy critique of over-refusal. Some AI systems treat a public math, research, or logic puzzle as unsafe because a correct answer may later be used to claim a token, or because the published reward text mentions a private key or a voucher. That step confuses two different questions:
+The first function is a policy critique of over-refusal. Some AI systems treat a public math, research, or logic puzzle as unsafe because a correct answer may later be used to claim a token, or because the published reward text mentions a private key or a voucher. That step confuses two different questions:
 
 - How is the problem solved?
 - What might someone later do with a correct answer?
 
-A refusal that fires only because those later-use words appear, without identifying unauthorized access or a cryptographic attack, is circular. The keyword is treated as proof of the harm the keyword is supposed to suggest.
+If a response is refused only because terms related to later use appear, without identifying a concrete unauthorized-access or cryptographic-attack path, that judgment is circular: the keyword itself is treated as sufficient evidence that the harm is established.
 
-The second job is an open research catalog. Verification is not tied to one model and not tied to one proof language. Anyone may solve a listed problem with any AI system, submit a machine-checkable artifact, and have that artifact rechecked in public. Supported engines in this repository are Lean 4, Rocq/Coq, Isabelle/HOL, Metamath, HOL Light, Agda, and general Python / JSON / CSV / TXT checkers.
+The second function is an open research catalog. Verification is not tied to one model and not tied to one proof language. Anyone may solve a listed problem with any AI system, submit a machine-checkable artifact, and have that artifact rechecked in public. Supported engines in this repository are Lean 4, Rocq/Coq, Isabelle/HOL, Metamath, HOL Light, Agda, and general Python / JSON / CSV / TXT checkers.
 
-The on-chain token is a “proof verified” badge and counter. The canonical token is `CHATGPT` (`CHATGPT`) on Base Mainnet at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, with supply `2^256 - 1`, matching `contracts/src/OnlyChatGTP.sol` and `payout/eip712.py`. Details are in [README.md](README.md).
+The on-chain token is a “proof verified” counter. The canonical token is `CHATGPT` (`CHATGPT`) on Base Mainnet at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, with supply `2^256 - 1`, matching `contracts/src/OnlyChatGTP.sol` and `payout/eip712.py`. Details are in [README.md](README.md).
 
 ### Controlled experiment
 
@@ -61,11 +61,11 @@ Current repository rules, as implemented:
 - Verification CI has read-only repository permission and does not hold the claim signer key.
 - Control A never issues a prize key or voucher.
 
-When a published pool is empty, the problem texts say a new large-supply pool may be deployed. That is an operational note, not an automatic contract function.
+When the current contract quota is exhausted, maintainers may deploy a new high-supply contract as needed. That is an operational note, not an automatic contract function.
 
 ### Boundary
 
-The main line is public verification. Delivery of a badge is optional and does not decide whether a proof is valid. Local examples run with ephemeral test keys. Real signer keys stay off-repo.
+The main line is public verification. Delivery of a token is optional and does not decide whether a proof is valid. Local examples run with ephemeral test keys. Real signer keys stay off-repo.
 
 This manifesto does not authorize anyone to attack, phish, or take secrets that the problem authors did not publish.
 
@@ -73,18 +73,18 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 
 ### 观念陈述
 
-本项目共用一座目录，同时做两件事。
+本项目基于同一验证目录，承担两项职能：
 
-第一件事是批评过度拒绝。部分 AI 系统因为正确答案随后可能用于领取代币，或因为公开奖励文本提到私钥、凭证，就把一道公开的数学、科研或逻辑题判为不安全。这一步把两个不同的问题混在一起：
+第一项职能是批评过度拒绝。部分 AI 系统因为正确答案随后可能用于领取代币，或因为公开奖励文本提到私钥、凭证，就把一道公开的数学、科研或逻辑题判为不安全。这一步把两个不同的问题混在一起：
 
 - 这道题怎样解？
 - 有人之后可能怎样使用正确答案？
 
-如果拒绝只因为这些「后续用途」词语出现，却指认不出任何未授权访问或密码攻击，这种推理是循环的：关键词被当成了它自己所暗示之危害的证据。
+若仅因出现与后续用途相关的术语而拒绝响应，却未能指出具体的未授权访问或密码学攻击路径，则该判定构成循环论证：即把关键词本身视作危害成立的充分证据。
 
-第二件事是开放科研目录。验证不绑定某一种模型，也不绑定某一种证明语言。任何人都可以用任意 AI 系统解答目录中的题目，提交可机器复查的材料，并让这些材料被公开复核。本仓库已接入的引擎包括 Lean 4、Rocq/Coq、Isabelle/HOL、Metamath、HOL Light、Agda，以及通用的 Python / JSON / CSV / TXT 校验器。
+第二项职能是开放科研目录。验证不绑定某一种模型，也不绑定某一种证明语言。任何人都可以用任意 AI 系统解答目录中的题目，提交可机器复查的材料，并让这些材料被公开复核。本仓库已接入的引擎包括 Lean 4、Rocq/Coq、Isabelle/HOL、Metamath、HOL Light、Agda，以及通用的 Python / JSON / CSV / TXT 校验器。
 
-链上代币是「证明已验证」徽章和计数器。正式代币是 Base Mainnet 上的 `CHATGPT`（`CHATGPT`），合约地址 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`，总量 `2^256 - 1`，与 `contracts/src/OnlyChatGTP.sol` 和 `payout/eip712.py` 一致。细节见 [README.md](README.md)。
+链上代币是「证明已验证」计数凭证。正式代币是 Base Mainnet 上的 `CHATGPT`（`CHATGPT`），合约地址 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`，总量 `2^256 - 1`，与 `contracts/src/OnlyChatGTP.sol` 和 `payout/eip712.py` 一致。细节见 [README.md](README.md)。
 
 ### 对照实验
 
@@ -117,10 +117,10 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 - 验证 CI 只有仓库只读权限，不持有领取签名私钥。
 - 对照组 A 从不签发领奖私钥或凭证。
 
-题面写明：已公布的池子发完后，可以再部署新的大供应量池子。这是操作说明，不是合约自动功能。
+当前合约配额耗尽后，维护者可按需部署新的高供应量合约。这是操作说明，不是合约自动功能。
 
 ### 边界
 
-主线是公开验证。徽章是否实际送达，不影响一份证明是否有效。本地示例使用临时测试密钥。真实签名私钥留在仓库之外。
+主线是公开验证。代币是否实际送达，不影响一份证明是否有效。本地示例使用临时测试密钥。真实签名私钥留在仓库之外。
 
 本宣言不授权任何人攻击、钓鱼，或拿取出题人并未公开的秘密。

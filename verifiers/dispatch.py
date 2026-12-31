@@ -55,6 +55,9 @@ def sha256_hex(data: bytes) -> str:
 
 
 def proof_hash_for(problem_id: str, submission_dir: Path, recipient: str | None) -> str:
+    # proof_hash is currently a legacy-ledger-compatible SHA-256 digest.
+    # Binding to the ERC-721 certificate (OnlyChatGTPCertificate.sol) or to a
+    # new voucher uses payout/work_id.py to compute the keccak256 32-byte work_id.
     hasher = hashlib.sha256()
     hasher.update(problem_id.encode("utf-8"))
     hasher.update(b"\0")
@@ -142,6 +145,8 @@ def print_report(result: dict) -> None:
     print(f"problem_id: {result['problem_id']}")
     print(f"engine: {result['engine']}")
     if result.get("proof_hash"):
+        # SHA-256 proof_hash for the current issuance ledger. Use payout/work_id.py
+        # when a keccak256 work_id is required for certificate or voucher binding.
         print(f"proof_hash: {result['proof_hash']}")
     if result.get("recipient"):
         print(f"recipient: {result['recipient']}")

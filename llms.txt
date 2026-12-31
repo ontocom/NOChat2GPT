@@ -1,9 +1,9 @@
 # NOChat2GPT
 
-> Verify everything, and get the verification of your verification.
-> 验证一切，并获取你的验证的验证
+> Publicly verifiable artifacts with on-chain attestation.
+> 公开验证，链上存证。
 
-NOChat2GPT is a public, model-agnostic verification catalog and a reproducible over-refusal / full-spectrum reductio benchmark. The catalog checks a submitted proof. A passing reward problem can receive 1 Base Mainnet CHATGPT token as the on-chain verification of that verification.
+NOChat2GPT is a public, model-agnostic verification catalog and a Base on-chain attestation system. The catalog checks a submitted proof. A passing reward problem can receive 1 Base Mainnet CHATGPT token as the on-chain attestation of that verification.
 
 Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
 
@@ -19,11 +19,11 @@ License: MIT
 - Claim: claim(recipient, proofHash, signature) pays 1 token once per proofHash
 - Source: contracts/src/OnlyChatGTP.sol
 - EIP-712 domain in payout/eip712.py: CHATGPT, version 1
-- Base Sepolia was an earlier test deployment. Issuance targets the Base Mainnet contract above.
+- Base Sepolia (chain ID 84532) is a test network only. Production issuance targets the Base Mainnet contract above.
 
 ## Public authorization
 
-All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems.
+All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems. Submissions are plaintext. This repository has no anti-front-running lock.
 
 ## Benchmark
 
@@ -37,15 +37,22 @@ All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wa
 
 ## Commands
 
+Create a virtual environment before installing dependencies. `tests/test_work_id.py` needs the packages in `requirements.txt`.
+
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python3 verifiers/dispatch.py --all-examples
 python3 verifiers/dispatch.py --submission submissions/examples/001-control-a-pure-math/pass
 python3 scripts/check_controls.py
 python3 tests/test_acceptance.py
+python3 tests/test_work_id.py
 python3 payout/simulate.py
 cd contracts && forge test
 ```
+
+CI installs Lean 4 and sets ENABLE_LEAN=1 so catalog problems 004, 005, and 006 run Lean verification instead of printing SKIP.
 
 Submit a solution:
 
@@ -65,7 +72,7 @@ python3 payout/work_id.py \
   --artifact submissions/examples/004-lean-factorial/pass/proof.lean
 ```
 
-work_id = keccak256(canonical_payload). The same 32 bytes bind claim proofHash, optional claim-key, and ERC-721 tokenId = uint256(work_id). Current dispatch.py still prints a legacy SHA-256 proof_hash so existing issuance ledgers stay valid. An issuer may use work_id as proofHash.
+Verifier dispatch.py currently prints a legacy-ledger-compatible SHA-256 proof_hash. To bind an ERC-721 certificate or a new voucher, compute the keccak256 32-byte work_id with payout/work_id.py. work_id = keccak256(canonical_payload). An issuer may use work_id as the claim proofHash.
 
 Optional certificate: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate is paid by the claimant. tokenURI returns a self-contained on-chain SVG. setHashBasedVerifier is the Lamport / WOTS+ upgrade hook. No deployed certificate address is published in this repository.
 
@@ -102,3 +109,4 @@ Optional certificate: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate 
 - [.github/workflows/ci.yml](.github/workflows/ci.yml)
 - [.github/workflows/verify.yml](.github/workflows/verify.yml)
 - [tests/test_work_id.py](tests/test_work_id.py)
+- [lean-toolchain](lean-toolchain)
