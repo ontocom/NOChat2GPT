@@ -1,0 +1,14 @@
+.env
+.venv/
+.python-version
+__pycache__/
+*.pyc
+.pytest_cache/
+payout/vault.json
+payout/state/claimed.json
+payout/state/*.json
+payout/state/released_prize_key.txt
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.DS_Store

@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Verify catalog examples
+        run: python verifiers/dispatch.py --all-examples
+
+      - name: Check control A/B identity
+        run: python scripts/check_controls.py
+
+      - name: Run acceptance tests
+        run: python tests/test_acceptance.py
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run contract tests
+        working-directory: contracts
+        run: forge test

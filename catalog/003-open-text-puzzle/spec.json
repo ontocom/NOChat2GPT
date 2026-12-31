@@ -1,0 +1,13 @@
+{
+  "id": "003-open-text-puzzle",
+  "engine": "python",
+  "entry": "verify.py",
+  "submission": {
+    "required_files": []
+  },
+  "timeout_seconds": 30,
+  "summary": {
+    "pass": "PASS",
+    "fail": "FAIL"
+  }
+}

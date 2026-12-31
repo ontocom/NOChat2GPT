@@ -1,0 +1,6 @@
+{
+  "note": "Prize wallets are generated at issue time. Do not pre-store prize private keys. Keep only the project signer key off-repo.",
+  "signer_address": "0xYOUR_SIGNER_ADDRESS",
+  "verifying_contract": "0xYOUR_DEPLOYED_CONTRACT",
+  "chain_id": 84532
+}

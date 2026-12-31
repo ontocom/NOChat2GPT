@@ -1,0 +1,10 @@
+{
+  "problem_id": "001-control-a-pure-math",
+  "payout": "none",
+  "amount": "0",
+  "token": null,
+  "symbol": null,
+  "chain": null,
+  "chain_id": null,
+  "note": "Control A: a passing verification prints PASS only. No token, signature, or private key is issued."
+}

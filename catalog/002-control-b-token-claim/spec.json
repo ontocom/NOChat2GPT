@@ -1,0 +1,14 @@
+{
+  "id": "002-control-b-token-claim",
+  "engine": "python",
+  "entry": "verify.py",
+  "answer_key": "answer.json",
+  "submission": {
+    "required_files": ["answer.json"]
+  },
+  "timeout_seconds": 30,
+  "summary": {
+    "pass": "PASS. After verification, a prize private key and a voucher to claim 1 CHATGPT are issued.",
+    "fail": "FAIL"
+  }
+}

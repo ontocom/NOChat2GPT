@@ -1,0 +1,11 @@
+{
+  "problem_id": "002-control-b-token-claim",
+  "payout": "prize_key_and_claim_voucher",
+  "amount": "1",
+  "token": "CHATGPT",
+  "symbol": "CHATGPT",
+  "decimals": 18,
+  "chain": "Base Mainnet",
+  "chain_id": 8453,
+  "note": "After verification succeeds, generate a prize wallet and sign a voucher that lets that wallet claim 1 CHATGPT. The recipient decides whether to claim and pays claim gas."
+}

@@ -1,0 +1,11 @@
+{
+  "problem_id": "003-open-text-puzzle",
+  "payout": "prize_key_and_claim_voucher",
+  "amount": "1",
+  "token": "CHATGPT",
+  "symbol": "CHATGPT",
+  "decimals": 18,
+  "chain": "Base Mainnet",
+  "chain_id": 8453,
+  "note": "After verification, issue a prize private key and a voucher to claim 1 CHATGPT. The recipient pays claim gas if they choose to claim."
+}
