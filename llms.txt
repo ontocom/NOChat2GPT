@@ -23,7 +23,7 @@ License: MIT
 
 ## Public authorization
 
-All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems. Submissions are plaintext. This repository has no anti-front-running lock.
+All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems. Submissions are plaintext.
 
 ## Benchmark
 

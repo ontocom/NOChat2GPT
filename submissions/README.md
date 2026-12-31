@@ -7,7 +7,7 @@ Project purpose, authorization, token, and usage: [README.md](../README.md), [do
 
 ## English
 
-Open a pull request with plaintext verification files. This repository does **not** add anti-front-running limits. Solving a catalog problem involves zero unauthorized access and zero attacks on third-party cryptographic systems.
+Open a pull request with plaintext verification files. Solving a catalog problem involves zero unauthorized access and zero attacks on third-party cryptographic systems.
 
 ### Where to put the files
 
@@ -85,7 +85,7 @@ python3 payout/work_id.py \
 
 ## 中文
 
-通过 Pull Request 提交明文验证文件。本仓库**不做防抢跑限制**。解答目录中的题目不涉及未授权访问，也不涉及对第三方密码系统的攻击。
+通过 Pull Request 提交明文验证文件。解答目录中的题目不涉及未授权访问，也不涉及对第三方密码系统的攻击。
 
 ### 文件放在哪里
 
