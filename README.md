@@ -15,7 +15,7 @@ An open AI verification catalog and Base on-chain badge.
 
 ### 公开授权声明
 
-本仓库所有题目、验证文本、签发凭证与对应领奖私钥均为出题人主动公开授权。**不限制任何抢跑行为。** 谁验证通过，就给谁一把新生成的领奖私钥，以及一张可领取 1 枚代币的凭证。领不领取由对方自行决定。合约池子发完后，再部署新的 100 万亿池子即可。本流程不涉及任何未授权访问或密码攻击。
+本仓库所有题目、验证文本、签发凭证与对应领奖私钥均为出题人主动公开授权。** 任何验证通过的行为，均会新生成的领奖私钥，以及一张可领取 1 枚代币的凭证。领取自由，验证随意。
 
 ### 本地运行
 
@@ -27,7 +27,7 @@ python3 tests/test_acceptance.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「刘俊今天去吃饭了」写成可核验的日常事件。
+`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` ，例如甚至把「XX今天去吃饭了」写成可核验的日常事件。
 
 已验证工件可用 `python3 payout/work_id.py` 计算 `work_id = keccak256(...)`。同一 32 字节值对应领币 `proofHash`、可选凭证绑定，以及证书 `tokenId = uint256(work_id)`。规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
@@ -77,7 +77,7 @@ cp ../.env.example ../.env   # 填入自己的 RPC 与密钥
 ../scripts/deploy-base.sh mainnet    # Chain ID 8453
 ```
 
-主网铸造由项目方自己执行：用独立的 Base 主网钱包支付部署 gas，把 `SIGNER_ADDRESS` 设成项目保管的签名地址。部署成功后，把合约地址写入本地 `.env` 的 `VERIFYING_CONTRACT`，并把 `CHAIN_ID` 设为 `8453`。之后签发凭证必须指向这个已部署合约。不要把真实私钥提交进 Git。
+主网铸造由项目方自己执行。之后签发凭证必须指向这个已部署合约。
 
 Base Mainnet 已部署：
 
