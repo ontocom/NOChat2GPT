@@ -20,7 +20,7 @@ An open AI verification catalog and Base on-chain attestation system.
 
 - 本仓库所有题目、验证文本、签发凭证及对应领奖私钥均由出题人主动公开并明确授权。
 - 除对照组 A 外，通过验证且符合发放规则的提交，可由维护者运行签发脚本为其生成独立的领奖私钥及对应 1 枚代币的 EIP-712 领取凭证。
-- 提交内容以明文形式公开，本仓库不设防抢跑锁定机制。本过程不涉及任何未授权访问或密码学攻击。
+- 提交内容以明文形式公开。本过程不涉及任何未授权访问或密码学攻击。
 - 链上代币 `CHATGPT` 仅作为验证完成的计数凭证，无预设市场价值，亦不构成任何投资或流动性承诺；该代币与 OpenAI 及其产品无任何隶属或背书关系。
 - 验证与领取均遵循公开规则，无额外准入限制。
 
@@ -112,7 +112,7 @@ The full statement is in [MANIFESTO.md](MANIFESTO.md). Usage, the `submission.js
 
 - Every problem, verification text, issued credential, and corresponding prize private key in this repository is published and explicitly authorized by the problem author.
 - Except for Control A, a submission that passes verification and meets the issuance rules may receive an independent prize private key and an EIP-712 voucher for 1 token, generated when a maintainer runs the issuance script.
-- Submissions are published in plaintext. This repository has no anti-front-running lock. This process involves no unauthorized access and no cryptographic attack.
+- Submissions are published in plaintext. This process involves no unauthorized access and no cryptographic attack.
 - The on-chain token `CHATGPT` is only a counter of completed verification. It has no preset market value and is not an investment or liquidity commitment. The token has no affiliation with, and no endorsement from, OpenAI or its products.
 - Verification and claiming follow the published rules, with no extra admission restriction.
 

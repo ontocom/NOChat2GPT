@@ -55,7 +55,7 @@ A pass proves only that the submission meets that problem’s public rules. It g
 
 Current repository rules, as implemented:
 
-- Submissions are plaintext. This repository does not add an anti-front-running lock.
+- Submissions are plaintext.
 - Each `proof_hash` is issued once off-chain and can be claimed once on-chain.
 - The claim voucher is an EIP-712 signature bound to one recipient and one `proofHash`.
 - Verification CI has read-only repository permission and does not hold the claim signer key.
@@ -111,7 +111,7 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 
 当前仓库已经实现的规则：
 
-- 提交是明文。本仓库没有加入防抢跑锁定。
+- 提交是明文。
 - 每个 `proof_hash` 在链下只签发一次，在链上只能领取一次。
 - 领取凭证是绑定一个 recipient 和一个 `proofHash` 的 EIP-712 签名。
 - 验证 CI 只有仓库只读权限，不持有领取签名私钥。

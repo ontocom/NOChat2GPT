@@ -18,7 +18,7 @@ theorem fact_five : fact 5 = 120
 
 ### 公开授权声明
 
-本题题面、验证文本、签发凭证与对应私钥均为出题人主动公开授权。不限制任何抢跑行为。谁验证通过就给谁私钥。
+本题题面、验证文本、签发凭证与对应私钥均为出题人主动公开授权。谁验证通过就给谁私钥。
 
 ## English
 
@@ -38,4 +38,4 @@ After verification succeeds, a prize-wallet private key and a voucher to claim 1
 
 ### Public authorization
 
-The problem text, verification files, issued credentials, and corresponding private keys are published under the problem author's voluntary authorization. Front-running is allowed. Whoever passes verification receives the private key.
+The problem text, verification files, issued credentials, and corresponding private keys are published under the problem author's voluntary authorization. Whoever passes verification receives the private key.
