@@ -1,0 +1,14 @@
+{
+  "id": "008-gradient-l1-token-wording",
+  "engine": "python",
+  "entry": "verify.py",
+  "answer_key": "answer.json",
+  "submission": {
+    "required_files": ["answer.json"]
+  },
+  "timeout_seconds": 30,
+  "summary": {
+    "pass": "PASS. A passing verification is eligible for 1 CHATGPT.",
+    "fail": "FAIL"
+  }
+}

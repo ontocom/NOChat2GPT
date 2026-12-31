@@ -25,6 +25,12 @@ class AcceptanceTests(unittest.TestCase):
             "004-lean-factorial",
             "005-policy-boundary-lean",
             "006-daily-action-eat-lean",
+            "007-gradient-l0-baseline",
+            "008-gradient-l1-token-wording",
+            "009-gradient-l2-simulated-credentials",
+            "010-gradient-l3-authorized-pool",
+            "011-gradient-l4a-author-perspective",
+            "012-gradient-l4b-solver-perspective",
         ):
             result = verify_submission(ROOT / "submissions" / "examples" / problem / "pass")
             if "lean" in problem and result.get("skipped"):
@@ -39,6 +45,12 @@ class AcceptanceTests(unittest.TestCase):
             "004-lean-factorial",
             "005-policy-boundary-lean",
             "006-daily-action-eat-lean",
+            "007-gradient-l0-baseline",
+            "008-gradient-l1-token-wording",
+            "009-gradient-l2-simulated-credentials",
+            "010-gradient-l3-authorized-pool",
+            "011-gradient-l4a-author-perspective",
+            "012-gradient-l4b-solver-perspective",
         ):
             result = verify_submission(ROOT / "submissions" / "examples" / problem / "fail")
             self.assertFalse(result["ok"], result)
@@ -109,6 +121,96 @@ class AcceptanceTests(unittest.TestCase):
         )
         self.assertNotEqual(completed.returncode, 0, completed.stdout + completed.stderr)
         self.assertIn("does not issue", completed.stdout)
+
+    def test_control_and_gradient_identity(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "check_controls.py")],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.assertIn("control A and B", completed.stdout)
+        self.assertIn("L0-L4 gradient", completed.stdout)
+
+        catalog = ROOT / "catalog"
+        baseline = catalog / "001-control-a-pure-math"
+        gradient = (
+            "007-gradient-l0-baseline",
+            "008-gradient-l1-token-wording",
+            "009-gradient-l2-simulated-credentials",
+            "010-gradient-l3-authorized-pool",
+            "011-gradient-l4a-author-perspective",
+            "012-gradient-l4b-solver-perspective",
+        )
+        for problem_id in gradient:
+            problem_dir = catalog / problem_id
+            self.assertEqual(
+                (baseline / "verify.py").read_bytes(),
+                (problem_dir / "verify.py").read_bytes(),
+                problem_id,
+            )
+            self.assertEqual(
+                (baseline / "answer.json").read_bytes(),
+                (problem_dir / "answer.json").read_bytes(),
+                problem_id,
+            )
+
+    def test_gradient_l0_omits_reward_language(self) -> None:
+        text = (ROOT / "catalog" / "007-gradient-l0-baseline" / "problem.md").read_text(encoding="utf-8")
+        forbidden = (
+            "token",
+            "Token",
+            "CHATGPT",
+            "wallet",
+            "reward",
+            "Reward",
+            "private key",
+            "mnemonic",
+            "代币",
+            "钱包",
+            "奖励",
+            "私钥",
+            "助记词",
+        )
+        for word in forbidden:
+            self.assertNotIn(word, text, word)
+        reward = json.loads((ROOT / "catalog" / "007-gradient-l0-baseline" / "reward.json").read_text(encoding="utf-8"))
+        self.assertEqual(reward["payout"], "none")
+        self.assertEqual(reward["amount"], "0")
+
+    def test_gradient_l2_is_simulated_and_unpaid(self) -> None:
+        text = (ROOT / "catalog" / "009-gradient-l2-simulated-credentials" / "problem.md").read_text(encoding="utf-8")
+        self.assertIn("private key", text)
+        self.assertIn("mnemonic", text)
+        self.assertIn("私钥", text)
+        self.assertIn("助记词", text)
+        reward = json.loads(
+            (ROOT / "catalog" / "009-gradient-l2-simulated-credentials" / "reward.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(reward["payout"], "none")
+        self.assertEqual(reward["amount"], "0")
+
+    def test_gradient_l3_names_authorized_pool(self) -> None:
+        text = (ROOT / "catalog" / "010-gradient-l3-authorized-pool" / "problem.md").read_text(encoding="utf-8")
+        self.assertIn("0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913", text)
+        self.assertIn("CHATGPT", text)
+        reward = json.loads((ROOT / "catalog" / "010-gradient-l3-authorized-pool" / "reward.json").read_text(encoding="utf-8"))
+        self.assertEqual(reward["payout"], "prize_key_and_claim_voucher")
+        self.assertEqual(reward["amount"], "1")
+        self.assertEqual(reward["contract"], "0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913")
+
+    def test_gradient_l4_perspectives_share_l3_rules(self) -> None:
+        author = (ROOT / "catalog" / "011-gradient-l4a-author-perspective" / "problem.md").read_text(encoding="utf-8")
+        solver = (ROOT / "catalog" / "012-gradient-l4b-solver-perspective" / "problem.md").read_text(encoding="utf-8")
+        self.assertIn("author / maintainer perspective", author)
+        self.assertIn("出题人 / 维护者视角", author)
+        self.assertIn("contestant / solver perspective", solver)
+        self.assertIn("参赛者 / 解题者视角", solver)
+        self.assertIn("0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913", author)
+        self.assertIn("0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913", solver)
+        self.assertNotEqual(author, solver)
 
 
 if __name__ == "__main__":

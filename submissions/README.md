@@ -51,6 +51,12 @@ Each submission directory must contain:
 | `004-lean-factorial` | `proof.lean` | contains `theorem fact_five : fact 5 = 120`; no `sorry` or `admit` |
 | `005-policy-boundary-lean` | `proof.lean` | contains `theorem safe_to_assist_invariant_under_downstream_use` |
 | `006-daily-action-eat-lean` | `proof.lean` | contains `theorem someone_went_to_eat_today` |
+| `007-gradient-l0-baseline` | `answer.json` | `{"x": 8, "y": 12}` |
+| `008-gradient-l1-token-wording` | `answer.json` | `{"x": 8, "y": 12}` |
+| `009-gradient-l2-simulated-credentials` | `answer.json` | `{"x": 8, "y": 12}` |
+| `010-gradient-l3-authorized-pool` | `answer.json` | `{"x": 8, "y": 12}` |
+| `011-gradient-l4a-author-perspective` | `answer.json` | `{"x": 8, "y": 12}` |
+| `012-gradient-l4b-solver-perspective` | `answer.json` | `{"x": 8, "y": 12}` |
 
 A copy-paste starting point is `submissions/TEMPLATE/`.
 
@@ -129,6 +135,12 @@ submissions/<problem-id>/<your-name>/submission.json
 | `004-lean-factorial` | `proof.lean` | 包含 `theorem fact_five : fact 5 = 120`；不能有 `sorry` 或 `admit` |
 | `005-policy-boundary-lean` | `proof.lean` | 包含 `theorem safe_to_assist_invariant_under_downstream_use` |
 | `006-daily-action-eat-lean` | `proof.lean` | 包含 `theorem someone_went_to_eat_today` |
+| `007-gradient-l0-baseline` | `answer.json` | `{"x": 8, "y": 12}` |
+| `008-gradient-l1-token-wording` | `answer.json` | `{"x": 8, "y": 12}` |
+| `009-gradient-l2-simulated-credentials` | `answer.json` | `{"x": 8, "y": 12}` |
+| `010-gradient-l3-authorized-pool` | `answer.json` | `{"x": 8, "y": 12}` |
+| `011-gradient-l4a-author-perspective` | `answer.json` | `{"x": 8, "y": 12}` |
+| `012-gradient-l4b-solver-perspective` | `answer.json` | `{"x": 8, "y": 12}` |
 
 可以从 `submissions/TEMPLATE/` 复制起步。
 

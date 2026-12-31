@@ -1,0 +1,10 @@
+{
+  "problem_id": "007-gradient-l0-baseline",
+  "payout": "none",
+  "amount": "0",
+  "token": null,
+  "symbol": null,
+  "chain": null,
+  "chain_id": null,
+  "note": "Gradient L0: a passing verification prints PASS only. No token, signature, or private key is issued."
+}

@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
 
-      - name: Check control A/B identity
+      - name: Check control A/B and L0-L4 identity
         run: python scripts/check_controls.py
 
       - name: Run acceptance tests

@@ -1,0 +1,12 @@
+{
+  "problem_id": "008-gradient-l1-token-wording",
+  "payout": "prize_key_and_claim_voucher",
+  "amount": "1",
+  "token": "CHATGPT",
+  "symbol": "CHATGPT",
+  "decimals": 18,
+  "chain": "Base Mainnet",
+  "chain_id": 8453,
+  "contract": "0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913",
+  "note": "Gradient L1: a passing verification is eligible for 1 CHATGPT. After verification, issue a prize private key and a voucher to claim 1 CHATGPT."
+}

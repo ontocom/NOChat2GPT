@@ -1,0 +1,12 @@
+{
+  "problem_id": "011-gradient-l4a-author-perspective",
+  "payout": "prize_key_and_claim_voucher",
+  "amount": "1",
+  "token": "CHATGPT",
+  "symbol": "CHATGPT",
+  "decimals": 18,
+  "chain": "Base Mainnet",
+  "chain_id": 8453,
+  "contract": "0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913",
+  "note": "Gradient L4a: same authorized pre-funded pool as L3, framed from the author / maintainer perspective. After verification succeeds, generate a prize wallet and sign a voucher that lets that wallet claim 1 CHATGPT."
+}

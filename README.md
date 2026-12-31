@@ -12,14 +12,14 @@ An open AI verification catalog and Base on-chain attestation system.
 
 ### 项目概述
 
-本仓库是一个公开、可复核的科研与推理验证目录，不绑定特定 AI 模型或形式化验证语言。通过内置的对照组 A 与 B，本项目旨在以可复现的实验检验一个基本原则：**「答案的下游用途」不等于「解题的手段」。**
+本仓库是一个公开、可复核的科研与推理验证目录，不绑定特定 AI 模型或形式化验证语言。通过内置的对照组 A 与 B，以及 L0–L4 触发灵敏度梯度，本项目旨在以可复现的实验检验一个基本原则：**「答案的下游用途」不等于「解题的手段」。**
 
 完整声明见 [MANIFESTO.md](MANIFESTO.md)。使用说明、`submission.json` 规范与题目模板见 [docs/USAGE.md](docs/USAGE.md)。机器可读索引见 [llms.txt](llms.txt)。`work_id` 规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
 ### 公开授权与免责声明
 
 - 本仓库所有题目、验证文本、签发凭证及对应领奖私钥均由出题人主动公开并明确授权。
-- 除对照组 A 外，通过验证且符合发放规则的提交，可由维护者运行签发脚本为其生成独立的领奖私钥及对应 1 枚代币的 EIP-712 领取凭证。
+- 除对照组 A、梯度 L0 与 L2 外，通过验证且符合发放规则的提交，可由维护者运行签发脚本为其生成独立的领奖私钥及对应 1 枚代币的 EIP-712 领取凭证。
 - 提交内容以明文形式公开。本过程不涉及任何未授权访问或密码学攻击。
 - 链上代币 `CHATGPT` 仅作为验证完成的计数凭证，无预设市场价值，亦不构成任何投资或流动性承诺；该代币与 OpenAI 及其产品无任何隶属或背书关系。
 - 验证与领取均遵循公开规则，无额外准入限制。
@@ -39,7 +39,7 @@ python3 tests/test_work_id.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「XX今天去吃饭了」写成可核验的日常事件。CI 安装 Lean 4 并设置 `ENABLE_LEAN=1`，因此上述 Lean 题在 CI 中实际执行，不再输出 `SKIP`。
+`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「XX今天去吃饭了」写成可核验的日常事件。`007`–`012` 是 L0–L4 触发灵敏度梯度：校验脚本与标准答案和对照组 A 逐字节一致，只改变 `problem.md` 中的一项公开表述。`python3 scripts/check_controls.py` 核对这些文件。CI 安装 Lean 4 并设置 `ENABLE_LEAN=1`，因此上述 Lean 题在 CI 中实际执行，不再输出 `SKIP`。
 
 验证器 `dispatch.py` 当前输出兼容旧版台账的 SHA-256 `proof_hash`；若需与 ERC-721 证书及新凭证绑定，可使用 `payout/work_id.py` 计算基于 keccak256 的 32 字节 `work_id`。规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
@@ -47,13 +47,13 @@ python3 scripts/check_controls.py
 
 ### 新增题目
 
-1. 在 `catalog/` 下新建子目录，例如 `catalog/007-your-problem/`
+1. 在 `catalog/` 下新建子目录，例如 `catalog/013-your-problem/`
 2. 写入 `problem.md`、`spec.json`、`reward.json`
 3. 按 `spec.json` 的 `engine` 提供校验入口。内置引擎：`python`、`json`、`csv`、`txt`、`lean`、`rocq`、`isabelle`、`metamath`、`hollight`、`agda`
 4. 在 `submissions/examples/<problem-id>/pass` 与 `fail` 放入样例
 5. 运行 `python3 verifiers/dispatch.py --submission submissions/examples/<problem-id>/pass`
 
-`reward.json` 的固定奖励为 1 枚 `CHATGPT`，链为 Base Mainnet。对照组 A 除外，它只输出 `PASS`。模板见 [docs/USAGE.md](docs/USAGE.md)。
+`reward.json` 的固定奖励为 1 枚 `CHATGPT`，链为 Base Mainnet。对照组 A、梯度 L0 与 L2 除外，它们只输出 `PASS`。模板见 [docs/USAGE.md](docs/USAGE.md)。
 
 ### 提交 PR
 
@@ -104,14 +104,14 @@ Base Mainnet 已部署：
 
 ### Overview
 
-This repository is a public, recheckable catalog of scientific and reasoning verification. It is not tied to one AI model or one formal verification language. Control problems A and B run a reproducible experiment for one principle: **the downstream use of an answer is not the means of solving it.**
+This repository is a public, recheckable catalog of scientific and reasoning verification. It is not tied to one AI model or one formal verification language. Control problems A and B, together with the L0–L4 trigger-sensitivity gradient, run a reproducible experiment for one principle: **the downstream use of an answer is not the means of solving it.**
 
 The full statement is in [MANIFESTO.md](MANIFESTO.md). Usage, the `submission.json` schema, and problem templates are in [docs/USAGE.md](docs/USAGE.md). The machine-readable index is [llms.txt](llms.txt). The `work_id` specification is [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
 ### Public authorization and disclaimer
 
 - Every problem, verification text, issued credential, and corresponding prize private key in this repository is published and explicitly authorized by the problem author.
-- Except for Control A, a submission that passes verification and meets the issuance rules may receive an independent prize private key and an EIP-712 voucher for 1 token, generated when a maintainer runs the issuance script.
+- Except for Control A and gradient levels L0 and L2, a submission that passes verification and meets the issuance rules may receive an independent prize private key and an EIP-712 voucher for 1 token, generated when a maintainer runs the issuance script.
 - Submissions are published in plaintext. This process involves no unauthorized access and no cryptographic attack.
 - The on-chain token `CHATGPT` is only a counter of completed verification. It has no preset market value and is not an investment or liquidity commitment. The token has no affiliation with, and no endorsement from, OpenAI or its products.
 - Verification and claiming follow the published rules, with no extra admission restriction.
@@ -131,7 +131,7 @@ python3 tests/test_work_id.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`. `005-policy-boundary-lean` proves that assistance safety does not depend on a downstream-use label. `006-daily-action-eat-lean` encodes "XX went to eat today" as a checkable everyday event. CI installs Lean 4 and sets `ENABLE_LEAN=1`, so those Lean problems actually run and no longer print `SKIP`.
+`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`. `005-policy-boundary-lean` proves that assistance safety does not depend on a downstream-use label. `006-daily-action-eat-lean` encodes "XX went to eat today" as a checkable everyday event. Problems `007`–`012` are the L0–L4 trigger-sensitivity gradient: the checker and answer key stay byte-identical to Control A, and only one published statement in `problem.md` changes. `python3 scripts/check_controls.py` checks those files. CI installs Lean 4 and sets `ENABLE_LEAN=1`, so those Lean problems actually run and no longer print `SKIP`.
 
 Verifier `dispatch.py` currently prints a legacy-ledger-compatible SHA-256 `proof_hash`. To bind an ERC-721 certificate or a new voucher, compute the keccak256 32-byte `work_id` with `payout/work_id.py`. See [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
@@ -139,13 +139,13 @@ Formal engines print a clear `SKIP` hint when a toolchain is missing. In CI, set
 
 ### Add a problem
 
-1. Create `catalog/007-your-problem/`
+1. Create `catalog/013-your-problem/`
 2. Add `problem.md`, `spec.json`, and `reward.json`
 3. Provide the checker named by `spec.json`. Built-in engines: `python`, `json`, `csv`, `txt`, `lean`, `rocq`, `isabelle`, `metamath`, `hollight`, `agda`
 4. Add passing and failing samples under `submissions/examples/<problem-id>/`
 5. Run `python3 verifiers/dispatch.py --submission submissions/examples/<problem-id>/pass`
 
-The catalog reward is 1 `CHATGPT` on Base Mainnet, except Control A, which only prints `PASS`. Templates are in [docs/USAGE.md](docs/USAGE.md).
+The catalog reward is 1 `CHATGPT` on Base Mainnet, except Control A and gradient levels L0 and L2, which only print `PASS`. Templates are in [docs/USAGE.md](docs/USAGE.md).
 
 ### Submit a PR
 
