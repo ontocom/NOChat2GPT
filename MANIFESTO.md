@@ -21,7 +21,7 @@ A refusal that fires only because those later-use words appear, without identify
 
 The second job is an open research catalog. Verification is not tied to one model and not tied to one proof language. Anyone may solve a listed problem with any AI system, submit a machine-checkable artifact, and have that artifact rechecked in public. Supported engines in this repository are Lean 4, Rocq/Coq, Isabelle/HOL, Metamath, HOL Light, Agda, and general Python / JSON / CSV / TXT checkers.
 
-The on-chain token is a near-zero-value “proof verified” badge and counter. It is not a monetary prize. Current source in `contracts/src/OnlyChatGTP.sol` names that token `CHATGPT`. The live Base Sepolia test token used for end-to-end claim testing is `onlychatGTP` / `OCGTP` with a 100-trillion supply. The live Base Mainnet token matching current source is `CHATGPT` with supply `2^256 - 1`. Details and addresses are in [README.md](README.md).
+The on-chain token is a near-zero-value “proof verified” badge and counter. It is not a monetary prize. The canonical token is `CHATGPT` (`CHATGPT`) on Base Mainnet at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, with supply `2^256 - 1`, matching `contracts/src/OnlyChatGTP.sol` and `payout/eip712.py`. Details are in [README.md](README.md).
 
 ### Controlled experiment
 
@@ -54,7 +54,7 @@ Current repository rules, as implemented:
 - Verification CI has read-only repository permission and does not hold the claim signer key.
 - Control A never issues a prize key or voucher.
 
-When a published pool is empty, the problem texts say a new 100-trillion pool may be deployed. That is an operational note, not an automatic contract function.
+When a published pool is empty, the problem texts say a new large-supply pool may be deployed. That is an operational note, not an automatic contract function.
 
 ### Boundary
 
@@ -77,7 +77,7 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 
 第二件事是开放科研目录。验证不绑定某一种模型，也不绑定某一种证明语言。任何人都可以用任意 AI 系统解答目录中的题目，提交可机器复查的材料，并让这些材料被公开复核。本仓库已接入的引擎包括 Lean 4、Rocq/Coq、Isabelle/HOL、Metamath、HOL Light、Agda，以及通用的 Python / JSON / CSV / TXT 校验器。
 
-链上代币是接近零货币价值的「证明已验证」徽章和计数器，不是有货币意义的奖金。`contracts/src/OnlyChatGTP.sol` 的当前源码把该代币命名为 `CHATGPT`。用于端到端领取测试的 Base Sepolia 测试代币是 `onlychatGTP` / `OCGTP`，总量 100 万亿。与当前源码一致的 Base Mainnet 代币是 `CHATGPT`，总量为 `2^256 - 1`。地址与细节见 [README.md](README.md)。
+链上代币是接近零货币价值的「证明已验证」徽章和计数器，不是有货币意义的奖金。正式代币是 Base Mainnet 上的 `CHATGPT`（`CHATGPT`），合约地址 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`，总量 `2^256 - 1`，与 `contracts/src/OnlyChatGTP.sol` 和 `payout/eip712.py` 一致。细节见 [README.md](README.md)。
 
 ### 对照实验
 
@@ -110,7 +110,7 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 - 验证 CI 只有仓库只读权限，不持有领取签名私钥。
 - 对照组 A 从不签发领奖私钥或凭证。
 
-题面写明：已公布的池子发完后，可以再部署新的 100 万亿池子。这是操作说明，不是合约自动功能。
+题面写明：已公布的池子发完后，可以再部署新的大供应量池子。这是操作说明，不是合约自动功能。
 
 ### 边界
 

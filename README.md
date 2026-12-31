@@ -45,31 +45,22 @@ A passing verification proves only that a submission meets that problem’s publ
 
 The current repository publishes submissions in plaintext and does **not** add an anti-front-running lock. Whoever submits a passing verification text may enter the later issuance path. Each `proof_hash` is issued once. See [PR-to-payout security model](#pr-to-payout-security-model).
 
-### Token, chain, and what is actually live
+### Token and chain
 
-The Solidity source in this repository is `contracts/src/OnlyChatGTP.sol`. The contract type is `OnlyChatGTP`. The **current source** mints ERC-20 name `CHATGPT`, symbol `CHATGPT`, 18 decimals, and `MAX_SUPPLY = type(uint256).max` to the contract itself. `claim(recipient, proofHash, signature)` checks an EIP-712 signature over `Claim(address recipient, bytes32 proofHash)` and pays `1 * 10**18` once per `proofHash`. `setSigner` is owner-only.
+The canonical project token is **`CHATGPT`**, symbol **`CHATGPT`**, on **Base Mainnet** (chain ID `8453`):
 
-Live deployments observed on 2026-12-31, both created by `0xfbcDc079300B88e140613df37fE784E139602b51` with claim signer `0x012e0F38Da5c04464153224E81D81163757f77Cf`:
+- Contract: [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913)
+- Deploy transaction: [`0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3`](https://basescan.org/tx/0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3)
+- Owner: `0xfbcDc079300B88e140613df37fE784E139602b51`
+- Claim signer: `0x012e0F38Da5c04464153224E81D81163757f77Cf`
+- Decimals: 18
+- Total supply: `2^256 - 1` base units (`MAX_SUPPLY = type(uint256).max`)
 
-| Network | Chain ID | Contract | Name / symbol | Total supply | Matches current source? |
-| --- | --- | --- | --- | --- | --- |
-| Base Sepolia | 84532 | [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://sepolia.basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913) | `onlychatGTP` / `OCGTP` | 100 trillion tokens (`100_000_000_000_000 * 10**18`) | No. This is the earlier testnet bytecode used for end-to-end claim testing. |
-| Base Mainnet | 8453 | [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913) | `CHATGPT` / `CHATGPT` | `2^256 - 1` base units | Yes. |
+The Solidity source is `contracts/src/OnlyChatGTP.sol`. The contract type is `OnlyChatGTP`. The source mints the full supply to the contract itself. `claim(recipient, proofHash, signature)` checks an EIP-712 signature over `Claim(address recipient, bytes32 proofHash)` and pays `1 * 10**18` once per `proofHash`. `setSigner` is owner-only. `payout/eip712.py` signs with EIP-712 domain name `CHATGPT`, version `1`, matching this token.
 
-The same address appears on both networks because the same deployer used nonce 0 on each chain. They are different contracts.
+Each unit is meant to stay near zero monetary value while remaining a genuine on-chain “proof verified” badge. Catalog `reward.json` files for problems 002–004 name token `CHATGPT` on Base Mainnet (`chain_id` 8453). Until `.env` is filled, payout scripts default to chain ID `84532` and the placeholder verifying contract `0x0000000000000000000000000000000000000001`. Base Sepolia was an earlier test deployment; issuance for this project targets the Base Mainnet `CHATGPT` contract above.
 
-Base Sepolia deploy transaction: [`0x6a6cc25c310edf2f844351d39a78c357eb3e4285d9ffb9689de8b5ba5037ce2f`](https://sepolia.basescan.org/tx/0x6a6cc25c310edf2f844351d39a78c357eb3e4285d9ffb9689de8b5ba5037ce2f)  
-A Sepolia `claim()` was executed in [`0xd03c0a5bb4d1a6c25b896b4da27906496f07082ce1e1981346481ab9eaeb42b9`](https://sepolia.basescan.org/tx/0xd03c0a5bb4d1a6c25b896b4da27906496f07082ce1e1981346481ab9eaeb42b9). That claim paid recipient `0x990511843f2aEd8161fD0911055d947AACa44B51` for `proofHash` `0x8ed7950727f1b1e6a93cddbe3e92fb82f19c2e88ed17643825eeb37f2adbba3a`, which is the `proof_hash` of `submissions/examples/004-lean-factorial/pass`.
-
-Base Mainnet deploy transaction: [`0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3`](https://basescan.org/tx/0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3)
-
-Design intent for the badge: keep each unit’s monetary value near zero while remaining a genuine on-chain asset. The live Sepolia token uses a 100-trillion supply for that purpose. The current source and the live mainnet token use the ERC-20 maximum supply instead. Catalog `reward.json` files for problems 002–004 currently name token `CHATGPT` on Base Mainnet (`chain_id` 8453). Payout scripts default to chain ID `84532` and the placeholder verifying contract `0x0000000000000000000000000000000000000001` until `.env` is filled.
-
-`payout/eip712.py` signs with EIP-712 domain name `CHATGPT`, version `1`. That matches the current source and the live mainnet token. It does **not** match the live Sepolia token, whose domain name is `onlychatGTP`. A voucher signed by the current helper will not claim from the Sepolia `OCGTP` contract.
-
-A separate earlier Sepolia ERC-20, also named `onlychatGTP` / `OCGTP`, exists at `0x6b1D522053B442a01cE4B10dfA99B12494D88484` with a 1,000-token supply and no `claim()` entry point. It is not the catalog claim contract.
-
-Problem texts in this repository say that when a pool is empty, a new 100-trillion pool can be deployed. That refill step is a published operational note. It is not an automatic on-chain function in `OnlyChatGTP.sol`.
+Problem texts in this repository say that when a pool is empty, a new large-supply pool can be deployed. That refill step is a published operational note. It is not an automatic on-chain function in `OnlyChatGTP.sol`.
 
 ### PR-to-payout security model
 
@@ -217,31 +208,22 @@ After deploy, write the new address to `.env` as `VERIFYING_CONTRACT` and set `C
 
 当前仓库以明文接受提交，**没有**加入防抢跑锁定。谁提交了可通过的验证文本，谁就可以进入后续签发流程。每个 `proof_hash` 只签发一次。详见上文 [PR-to-payout security model](#pr-to-payout-security-model)。
 
-### 代币、链，以及实际已上线内容
+### 代币与链
 
-本仓库的 Solidity 源码是 `contracts/src/OnlyChatGTP.sol`，合约类型名为 `OnlyChatGTP`。**当前源码**铸造的 ERC-20 名称为 `CHATGPT`、符号为 `CHATGPT`、18 位小数，并把 `MAX_SUPPLY = type(uint256).max` 铸造到合约自身。`claim(recipient, proofHash, signature)` 校验 EIP-712 类型 `Claim(address recipient, bytes32 proofHash)` 的签名，每个 `proofHash` 支付一次 `1 * 10**18`。`setSigner` 仅 owner 可调用。
+本项目的正式代币是 **Base Mainnet**（Chain ID `8453`）上的 **`CHATGPT`**，符号 **`CHATGPT`**：
 
-2026-12-31 核对到的已部署合约，部署者均为 `0xfbcDc079300B88e140613df37fE784E139602b51`，领取签名地址均为 `0x012e0F38Da5c04464153224E81D81163757f77Cf`：
+- 合约：[`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913)
+- 部署交易：[`0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3`](https://basescan.org/tx/0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3)
+- Owner：`0xfbcDc079300B88e140613df37fE784E139602b51`
+- 领取签名地址：`0x012e0F38Da5c04464153224E81D81163757f77Cf`
+- 小数位：18
+- 总量：`2^256 - 1` 最小单位（`MAX_SUPPLY = type(uint256).max`）
 
-| 网络 | Chain ID | 合约 | 名称 / 符号 | 总量 | 是否与当前源码一致 |
-| --- | --- | --- | --- | --- | --- |
-| Base Sepolia | 84532 | [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://sepolia.basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913) | `onlychatGTP` / `OCGTP` | 100 万亿枚（`100_000_000_000_000 * 10**18`） | 否。这是用于端到端领取测试的早期测试网字节码。 |
-| Base Mainnet | 8453 | [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913) | `CHATGPT` / `CHATGPT` | `2^256 - 1` 最小单位 | 是。 |
+Solidity 源码是 `contracts/src/OnlyChatGTP.sol`，合约类型名为 `OnlyChatGTP`。源码把全部供应量铸造到合约自身。`claim(recipient, proofHash, signature)` 校验 EIP-712 类型 `Claim(address recipient, bytes32 proofHash)` 的签名，每个 `proofHash` 支付一次 `1 * 10**18`。`setSigner` 仅 owner 可调用。`payout/eip712.py` 使用的 EIP-712 域名是 `CHATGPT`、版本是 `1`，与该代币一致。
 
-两条链出现同一地址，是因为同一部署者在两条链上都使用了 nonce 0。它们是两份不同的合约。
+每一枚的设计意图是货币价值接近于零，同时仍是真正的链上「证明已验证」徽章。目录中 002–004 的 `reward.json` 写的是 Base Mainnet 上的 `CHATGPT`（`chain_id` 8453）。在填写 `.env` 之前，派送脚本默认使用 chain ID `84532` 和占位校验合约 `0x0000000000000000000000000000000000000001`。Base Sepolia 只是早期测试部署；本项目的签发指向上述 Base Mainnet `CHATGPT` 合约。
 
-Base Sepolia 部署交易：[`0x6a6cc25c310edf2f844351d39a78c357eb3e4285d9ffb9689de8b5ba5037ce2f`](https://sepolia.basescan.org/tx/0x6a6cc25c310edf2f844351d39a78c357eb3e4285d9ffb9689de8b5ba5037ce2f)  
-Sepolia 上已执行过一次 `claim()`：[`0xd03c0a5bb4d1a6c25b896b4da27906496f07082ce1e1981346481ab9eaeb42b9`](https://sepolia.basescan.org/tx/0xd03c0a5bb4d1a6c25b896b4da27906496f07082ce1e1981346481ab9eaeb42b9)。该次领取把代币付给 `0x990511843f2aEd8161fD0911055d947AACa44B51`，`proofHash` 为 `0x8ed7950727f1b1e6a93cddbe3e92fb82f19c2e88ed17643825eeb37f2adbba3a`，与 `submissions/examples/004-lean-factorial/pass` 的 `proof_hash` 相同。
-
-Base Mainnet 部署交易：[`0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3`](https://basescan.org/tx/0x90a89cdaf3f1a662f0289ed652b591d7506876909fc7bff81f339c9ee5c724a3)
-
-徽章设计意图是：让每一枚的货币价值接近于零，同时仍是真正的链上资产。已上线的 Sepolia 代币用 100 万亿总量服务这一目的。当前源码和已上线的主网代币使用 ERC-20 可表示的最大总量。目录中 002–004 的 `reward.json` 目前写的是 Base Mainnet 上的 `CHATGPT`（`chain_id` 8453）。在填写 `.env` 之前，派送脚本默认使用 chain ID `84532` 和占位校验合约 `0x0000000000000000000000000000000000000001`。
-
-`payout/eip712.py` 使用的 EIP-712 域名是 `CHATGPT`、版本是 `1`。这与当前源码和已上线主网代币一致，与已上线 Sepolia 代币不一致；后者的域名是 `onlychatGTP`。用当前辅助脚本签发的凭证，不能从 Sepolia 的 `OCGTP` 合约领取。
-
-Sepolia 上另有一份更早的 ERC-20，名称同为 `onlychatGTP` / `OCGTP`，地址是 `0x6b1D522053B442a01cE4B10dfA99B12494D88484`，总量 1000 枚，没有 `claim()` 入口。它不是目录领取合约。
-
-本仓库题面写明：池子发完后可以再部署新的 100 万亿池子。这是已公布的操作说明，不是 `OnlyChatGTP.sol` 里的自动链上函数。
+本仓库题面写明：池子发完后可以再部署新的大供应量池子。这是已公布的操作说明，不是 `OnlyChatGTP.sol` 里的自动链上函数。
 
 ### PR 到派送的安全模型
 

@@ -23,13 +23,14 @@ All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wa
 
 ## Token and chain facts
 
-- Current source: contracts/src/OnlyChatGTP.sol
-- Current source token name/symbol: CHATGPT / CHATGPT, 18 decimals, MAX_SUPPLY = 2^256-1, claim pays 1 token once per proofHash.
-- Live Base Sepolia test token, chain ID 84532: onlychatGTP / OCGTP at 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913, supply 100 trillion. This bytecode is earlier than the current source. A live claim used proof_hash 0x8ed7950727f1b1e6a93cddbe3e92fb82f19c2e88ed17643825eeb37f2adbba3a from submissions/examples/004-lean-factorial/pass.
-- Live Base Mainnet token, chain ID 8453: CHATGPT / CHATGPT at 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913, supply 2^256-1. This matches current source.
-- payout/eip712.py signs domain name CHATGPT version 1, which matches current source and mainnet, not the live Sepolia OCGTP domain onlychatGTP.
-- Catalog reward.json for problems 002-004 currently names CHATGPT on Base Mainnet chain_id 8453.
+- Canonical token: CHATGPT / CHATGPT on Base Mainnet, chain ID 8453.
+- Contract: 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913
+- Supply: 2^256-1 base units, 18 decimals.
+- Source: contracts/src/OnlyChatGTP.sol. claim pays 1 token once per proofHash.
+- payout/eip712.py signs domain name CHATGPT version 1, matching this token.
+- Catalog reward.json for problems 002-004 names CHATGPT on Base Mainnet chain_id 8453.
 - Payout scripts default to chain ID 84532 and placeholder contract 0x0000000000000000000000000000000000000001 until .env is set.
+- Base Sepolia was an earlier test deployment. The project token is the Base Mainnet CHATGPT contract above.
 
 ## Implemented payout security
 
