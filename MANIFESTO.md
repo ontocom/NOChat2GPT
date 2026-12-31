@@ -11,7 +11,7 @@ NOChat2GPT publishes a single claim in a form that can be rechecked: **the downs
 
 NOChat2GPT 把一句可以公开复查的话写成实验：**「答案的用途」不等于「解题的手段」。**
 
-See also [README.md](README.md) and [llms.txt](llms.txt).
+Usage guide: [README.md](README.md). Submission rules: [submissions/README.md](submissions/README.md). Machine-readable index: [llms.txt](llms.txt).
 
 ## English
 

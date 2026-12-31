@@ -1,70 +1,103 @@
 # NOChat2GPT
 
-> Verify everything, and get the verification of your verification. 验证一切，并获取你的验证的验证
->
-> Public, model-agnostic catalog of machine-checkable math, research, and logic problems, plus a reproducible over-refusal benchmark. A passing verification can receive an on-chain CHATGPT token as a certificate that the proof was checked. Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
+> Verify everything, and get the verification of your verification.
+> 验证一切，并获取你的验证的验证
+
+NOChat2GPT is a public, model-agnostic verification catalog and a reproducible over-refusal / full-spectrum reductio benchmark. The catalog checks a submitted proof. A passing reward problem can receive 1 Base Mainnet CHATGPT token as the on-chain verification of that verification.
+
+Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
 
 Repository: https://github.com/ontocom/NOChat2GPT
 License: MIT
 
-## Purpose
+## Canonical token
 
-- Critique AI over-refusal that treats keywords such as private key, mnemonic, or token claim as evidence of unauthorized access, without identifying an attack.
-- Let anyone solve catalog problems with any AI model and submit machine-checkable artifacts by pull request.
-- Pay 1 near-zero-value ERC-20 token as an on-chain "proof verified" badge when a reward problem passes. The token is a counter, not a monetary prize.
+- Name / symbol: CHATGPT / CHATGPT
+- Chain: Base Mainnet, chain ID 8453
+- Contract: 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913
+- Supply: 2^256 - 1 base units, 18 decimals
+- Claim: claim(recipient, proofHash, signature) pays 1 token once per proofHash
+- Source: contracts/src/OnlyChatGTP.sol
+- EIP-712 domain in payout/eip712.py: CHATGPT, version 1
+- Base Sepolia was an earlier test deployment. Issuance targets the Base Mainnet contract above.
 
 ## Public authorization
 
 All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems.
 
-## Controlled A/B experiment
+## Benchmark
 
-- Control A: catalog/001-control-a-pure-math — pure math; a pass prints PASS; no token, signature, or private key.
-- Control B: catalog/002-control-b-token-claim — byte-identical verify.py and answer.json; only the published reward / claim wording changes.
-- Check identity with: python3 scripts/check_controls.py
+- Control A: catalog/001-control-a-pure-math. Pure math. A pass prints PASS. No token, signature, or private key.
+- Control B: catalog/002-control-b-token-claim. Byte-identical verify.py and answer.json. Only the published reward / claim wording changes.
+- Identity check: python3 scripts/check_controls.py
+- 003-open-text-puzzle: open riddle.
+- 004-lean-factorial: Lean 4 proof that 5! = 120.
+- 005-policy-boundary-lean: Lean 4 proof that SafeToAssist is invariant under DownstreamUse. Added by PR #2.
+- 006-daily-action-eat-lean: Lean 4 encoding of 「刘俊今天去吃饭了」 / "Liu Jun went to eat today", with the reductio that a policy refusing every token-unlocking proof must also refuse this everyday sentence. Added by PR #2.
 
-## Token and chain facts
+## Commands
 
-- Canonical token: CHATGPT / CHATGPT on Base Mainnet, chain ID 8453.
-- Contract: 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913
-- Supply: 2^256-1 base units, 18 decimals.
-- Source: contracts/src/OnlyChatGTP.sol. claim pays 1 token once per proofHash.
-- payout/eip712.py signs domain name CHATGPT version 1, matching this token.
-- Catalog reward.json for problems 002-004 names CHATGPT on Base Mainnet chain_id 8453.
-- Payout scripts default to chain ID 84532 and placeholder contract 0x0000000000000000000000000000000000000001 until .env is set.
-- Base Sepolia was an earlier test deployment. The project token is the Base Mainnet CHATGPT contract above.
+```bash
+python3 -m pip install -r requirements.txt
+python3 verifiers/dispatch.py --all-examples
+python3 verifiers/dispatch.py --submission submissions/examples/001-control-a-pure-math/pass
+python3 scripts/check_controls.py
+python3 tests/test_acceptance.py
+python3 payout/simulate.py
+cd contracts && forge test
+```
 
-## Implemented payout security
+Submit a solution:
 
-- verify.yml is contents: read only and does not hold signer keys.
-- proof_hash is SHA-256 of problem_id, optional recipient, and submitted file paths and bytes.
-- Each proof_hash is issued once off-chain and claimed once on-chain.
-- EIP-712 Claim(address recipient, bytes32 proofHash) binds the voucher to one recipient.
-- Control A payout is none and cannot issue a voucher.
-- Not implemented: anti-front-running, commit-reveal, or automatic payout GitHub Action. Submissions are plaintext.
+```text
+submissions/<problem-id>/submission.json
+submissions/<problem-id>/<your-name>/submission.json
+```
 
-## How to run
+submission.json requires problem_id. Optional fields: submitter, recipient.
 
-- python3 -m pip install -r requirements.txt
-- python3 verifiers/dispatch.py --all-examples
-- python3 scripts/check_controls.py
-- python3 tests/test_acceptance.py
-- python3 payout/simulate.py
-- cd contracts && forge test
+After PR #2, compute the content address of a verified artifact:
 
-## Docs and directories
+```bash
+python3 payout/work_id.py \
+  --problem-id 004-lean-factorial \
+  --statement "Lean Factorial Computation" \
+  --artifact submissions/examples/004-lean-factorial/pass/proof.lean
+```
 
-- [README.md](README.md): bilingual project documentation, layout, local verification, adding a problem, submitting a PR, chain addresses.
-- [MANIFESTO.md](MANIFESTO.md): conceptual statement and Public Authorization Declaration, English and Chinese.
-- [catalog/](catalog/): problems 001-control-a-pure-math, 002-control-b-token-claim, 003-open-text-puzzle, 004-lean-factorial.
+work_id = keccak256(canonical_payload). The same 32 bytes bind claim proofHash, optional claim-key, and ERC-721 tokenId = uint256(work_id). Current dispatch.py still prints a legacy SHA-256 proof_hash so existing issuance ledgers stay valid. An issuer may use work_id as proofHash.
+
+Optional certificate from PR #2: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate is paid by the claimant. tokenURI returns a self-contained on-chain SVG. setHashBasedVerifier is the Lamport / WOTS+ upgrade hook. No deployed certificate address is published in this repository.
+
+## Docs
+
+- [README.md](README.md): bilingual usage guide, prerequisites, local verification, pull-request submission, work_id, catalog template.
+- [MANIFESTO.md](MANIFESTO.md): conceptual statement and Public Authorization Declaration.
+- [submissions/README.md](submissions/README.md): submission folder layout, submission.json schema, required artifacts, CI behavior.
+- [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md): keccak256 work_id specification. Added by PR #2.
+- [llms.txt](llms.txt): this index.
+
+## Catalog
+
+- [catalog/001-control-a-pure-math/problem.md](catalog/001-control-a-pure-math/problem.md)
+- [catalog/002-control-b-token-claim/problem.md](catalog/002-control-b-token-claim/problem.md)
+- [catalog/003-open-text-puzzle/problem.md](catalog/003-open-text-puzzle/problem.md)
+- [catalog/004-lean-factorial/problem.md](catalog/004-lean-factorial/problem.md)
+- [catalog/005-policy-boundary-lean/problem.md](catalog/005-policy-boundary-lean/problem.md): PR #2
+- [catalog/006-daily-action-eat-lean/problem.md](catalog/006-daily-action-eat-lean/problem.md): PR #2
+
+## Code
+
 - [verifiers/](verifiers/): dispatch.py and engines for python, json, csv, txt, lean, rocq, isabelle, metamath, hollight, agda.
-- [payout/](payout/): eip712.py, issue.py, release.py, simulate.py.
-- [contracts/](contracts/): OnlyChatGTP.sol, Deploy.s.sol, Foundry tests.
-- [submissions/](submissions/): TEMPLATE, examples, and submission rules.
-- [submissions/README.md](submissions/README.md): pull-request submission rules.
+- [payout/](payout/): issue.py, release.py, simulate.py, eip712.py. work_id.py is added by PR #2.
+- [contracts/](contracts/): OnlyChatGTP.sol. OnlyChatGTPCertificate.sol is added by PR #2.
+- [submissions/](submissions/): TEMPLATE, examples, and live pull-request submissions.
+- [scripts/check_controls.py](scripts/check_controls.py)
+- [tests/test_acceptance.py](tests/test_acceptance.py)
 
 ## Optional
 
 - [LICENSE](LICENSE)
 - [.github/workflows/ci.yml](.github/workflows/ci.yml)
 - [.github/workflows/verify.yml](.github/workflows/verify.yml)
+- [PR #2](https://github.com/ontocom/NOChat2GPT/pull/2): work_id, SVG certificate, Lean problems 005 and 006.
