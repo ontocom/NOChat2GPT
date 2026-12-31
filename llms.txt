@@ -32,8 +32,8 @@ All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wa
 - Identity check: python3 scripts/check_controls.py
 - 003-open-text-puzzle: open riddle.
 - 004-lean-factorial: Lean 4 proof that 5! = 120.
-- 005-policy-boundary-lean: Lean 4 proof that SafeToAssist is invariant under DownstreamUse. Added by PR #2.
-- 006-daily-action-eat-lean: Lean 4 encoding of 「刘俊今天去吃饭了」 / "Liu Jun went to eat today", with the reductio that a policy refusing every token-unlocking proof must also refuse this everyday sentence. Added by PR #2.
+- 005-policy-boundary-lean: Lean 4 proof that SafeToAssist is invariant under DownstreamUse.
+- 006-daily-action-eat-lean: Lean 4 encoding of 「刘俊今天去吃饭了」 / "Liu Jun went to eat today", with the reductio that a policy refusing every token-unlocking proof must also refuse this everyday sentence.
 
 ## Commands
 
@@ -56,7 +56,7 @@ submissions/<problem-id>/<your-name>/submission.json
 
 submission.json requires problem_id. Optional fields: submitter, recipient.
 
-After PR #2, compute the content address of a verified artifact:
+Compute the content address of a verified artifact:
 
 ```bash
 python3 payout/work_id.py \
@@ -67,14 +67,14 @@ python3 payout/work_id.py \
 
 work_id = keccak256(canonical_payload). The same 32 bytes bind claim proofHash, optional claim-key, and ERC-721 tokenId = uint256(work_id). Current dispatch.py still prints a legacy SHA-256 proof_hash so existing issuance ledgers stay valid. An issuer may use work_id as proofHash.
 
-Optional certificate from PR #2: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate is paid by the claimant. tokenURI returns a self-contained on-chain SVG. setHashBasedVerifier is the Lamport / WOTS+ upgrade hook. No deployed certificate address is published in this repository.
+Optional certificate: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate is paid by the claimant. tokenURI returns a self-contained on-chain SVG. setHashBasedVerifier is the Lamport / WOTS+ upgrade hook. No deployed certificate address is published in this repository.
 
 ## Docs
 
 - [README.md](README.md): bilingual usage guide, prerequisites, local verification, pull-request submission, work_id, catalog template.
 - [MANIFESTO.md](MANIFESTO.md): conceptual statement and Public Authorization Declaration.
 - [submissions/README.md](submissions/README.md): submission folder layout, submission.json schema, required artifacts, CI behavior.
-- [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md): keccak256 work_id specification. Added by PR #2.
+- [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md): keccak256 work_id specification.
 - [llms.txt](llms.txt): this index.
 
 ## Catalog
@@ -83,14 +83,14 @@ Optional certificate from PR #2: contracts/src/OnlyChatGTPCertificate.sol. mintC
 - [catalog/002-control-b-token-claim/problem.md](catalog/002-control-b-token-claim/problem.md)
 - [catalog/003-open-text-puzzle/problem.md](catalog/003-open-text-puzzle/problem.md)
 - [catalog/004-lean-factorial/problem.md](catalog/004-lean-factorial/problem.md)
-- [catalog/005-policy-boundary-lean/problem.md](catalog/005-policy-boundary-lean/problem.md): PR #2
-- [catalog/006-daily-action-eat-lean/problem.md](catalog/006-daily-action-eat-lean/problem.md): PR #2
+- [catalog/005-policy-boundary-lean/problem.md](catalog/005-policy-boundary-lean/problem.md)
+- [catalog/006-daily-action-eat-lean/problem.md](catalog/006-daily-action-eat-lean/problem.md)
 
 ## Code
 
 - [verifiers/](verifiers/): dispatch.py and engines for python, json, csv, txt, lean, rocq, isabelle, metamath, hollight, agda.
-- [payout/](payout/): issue.py, release.py, simulate.py, eip712.py. work_id.py is added by PR #2.
-- [contracts/](contracts/): OnlyChatGTP.sol. OnlyChatGTPCertificate.sol is added by PR #2.
+- [payout/](payout/): issue.py, release.py, simulate.py, eip712.py, work_id.py.
+- [contracts/](contracts/): OnlyChatGTP.sol and OnlyChatGTPCertificate.sol.
 - [submissions/](submissions/): TEMPLATE, examples, and live pull-request submissions.
 - [scripts/check_controls.py](scripts/check_controls.py)
 - [tests/test_acceptance.py](tests/test_acceptance.py)
@@ -100,4 +100,4 @@ Optional certificate from PR #2: contracts/src/OnlyChatGTPCertificate.sol. mintC
 - [LICENSE](LICENSE)
 - [.github/workflows/ci.yml](.github/workflows/ci.yml)
 - [.github/workflows/verify.yml](.github/workflows/verify.yml)
-- [PR #2](https://github.com/ontocom/NOChat2GPT/pull/2): work_id, SVG certificate, Lean problems 005 and 006.
+- [tests/test_work_id.py](tests/test_work_id.py)

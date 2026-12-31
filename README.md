@@ -15,7 +15,7 @@ Conceptual statement: [MANIFESTO.md](MANIFESTO.md)
 Machine-readable index: [llms.txt](llms.txt)  
 Submission rules: [submissions/README.md](submissions/README.md)
 
-The content-addressed `work_id`, companion ERC-721 certificate, and Lean problems `005` and `006` are specified in [PR #2](https://github.com/ontocom/NOChat2GPT/pull/2). This documentation PR describes that flow and does not modify those files.
+The content-addressed `work_id`, companion ERC-721 certificate, and Lean problems `005` and `006` are part of this repository. See [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
 ## Contents
 
@@ -53,8 +53,8 @@ The content-addressed `work_id`, companion ERC-721 certificate, and Lean problem
 | `002-control-b-token-claim` | Control B: same checker as A, plus the 1-token claim rule | `PASS` plus the claim note |
 | `003-open-text-puzzle` | Open riddle | Python checker |
 | `004-lean-factorial` | Lean 4 proof that `5! = 120` | `lean` |
-| `005-policy-boundary-lean` | Lean 4 policy-boundary proof (PR #2) | `lean` |
-| `006-daily-action-eat-lean` | Lean 4 everyday-event reductio (PR #2) | `lean` |
+| `005-policy-boundary-lean` | Lean 4 policy-boundary proof | `lean` |
+| `006-daily-action-eat-lean` | Lean 4 everyday-event reductio | `lean` |
 
 `python3 scripts/check_controls.py` asserts that `001` and `002` share byte-identical `verify.py` and `answer.json`.
 
@@ -90,7 +90,7 @@ Required:
 Optional, only for the matching checks:
 
 - Foundry `forge`, for `contracts/` tests
-- Lean 4 (`lean` on `PATH`), for `004`, and for `005` / `006` after PR #2
+- Lean 4 (`lean` on `PATH`), for `004`, `005`, and `006`
 - Rocq/Coq, Isabelle, Metamath, HOL Light, or Agda, only if you add a problem that uses that engine
 
 ```bash
@@ -114,7 +114,7 @@ python3 tests/test_acceptance.py
 python3 payout/simulate.py
 ```
 
-`--all-examples` requires every `pass` sample to verify and every `fail` sample to be rejected. On this branch the examples are `001` through `004`. After PR #2, the same command also covers `005` and `006`.
+`--all-examples` requires every `pass` sample to verify and every `fail` sample to be rejected. The examples are `001` through `006`.
 
 A single submission directory must contain `submission.json` with `problem_id`, plus the files required by that problem’s `spec.json`.
 
@@ -177,19 +177,20 @@ Do not submit private keys, seed phrases, or anyone else’s credentials.
 
 What CI checks on this branch:
 
-- `.github/workflows/verify.yml` runs when a pull request changes `submissions/**`.
+- `.github/workflows/verify.yml` runs when a pull request changes `submissions/**` or `.github/workflows/**`.
 - The workflow permission is `contents: read`. It does not load a signer key and does not send a chain transaction.
+- Checkout uses git directly, because this repository uses SHA-256 object IDs and `actions/checkout@v4` cannot fetch those refs.
 - It runs `python verifiers/dispatch.py --all-examples`.
 - If a live submission directory exists, it also runs `python verifiers/dispatch.py --scan-submissions`.
 - A pass prints `PASS`, the problem id, the engine, and `proof_hash`.
 
-`.github/workflows/ci.yml` separately runs the example sweep, `scripts/check_controls.py`, `tests/test_acceptance.py`, and `forge test`.
+`.github/workflows/ci.yml` separately runs the example sweep, `scripts/check_controls.py`, `tests/test_acceptance.py`, `tests/test_work_id.py`, and `forge test`.
 
 After verification, a maintainer may issue a prize wallet and a claim voucher. The recipient decides whether to call `claim()` on the Base Mainnet `CHATGPT` contract and pays that gas.
 
 ### Step 3 — `work_id`, claim 1 `CHATGPT`, and the optional SVG certificate
 
-This step is specified by PR #2. The files are `payout/work_id.py`, `docs/WORK_ID_SPEC.md`, and `contracts/src/OnlyChatGTPCertificate.sol`. They are not added by this documentation PR.
+The files are `payout/work_id.py`, `docs/WORK_ID_SPEC.md`, and `contracts/src/OnlyChatGTPCertificate.sol`.
 
 `work_id` is the content address of one verified artifact:
 
@@ -208,7 +209,7 @@ work_id = keccak256(canonical_payload(problem_id, statement, artifact_bytes))
 
 Normalization: text fields are Unicode NFC with surrounding whitespace stripped. UTF-8 artifacts are NFC-normalized and rewritten with LF newlines. Non-UTF-8 artifacts keep their original bytes. `keccak256` is Ethereum Keccak-256, not NIST SHA3-256.
 
-Compute it after PR #2 is present:
+Compute it locally:
 
 ```bash
 python3 payout/work_id.py \
@@ -225,7 +226,7 @@ The same 32 bytes bind three spaces 1:1:
 
 Current `verifiers/dispatch.py` still prints a SHA-256 `proof_hash` over `problem_id`, optional `recipient`, and submitted file paths and bytes. That legacy digest keeps existing issuance ledgers valid. An issuer may use `work_id` as `proofHash`; both values are 32 bytes.
 
-Optional companion certificate, from PR #2:
+Optional companion certificate:
 
 - Contract source: `contracts/src/OnlyChatGTPCertificate.sol`
 - ERC-721 name `OnlyChatGTP Certificate`, symbol `OCGPTC`
@@ -235,7 +236,7 @@ Optional companion certificate, from PR #2:
 - The same `workId` cannot mint twice
 - `setHashBasedVerifier` is the upgrade hook for a later Lamport or WOTS+ checker. `work_id` and `tokenId` stay unchanged.
 
-This repository does not publish a deployed certificate address. Deploy with `contracts/script/DeployCertificate.s.sol` after PR #2, then use the address printed by that script.
+This repository does not publish a deployed certificate address. Deploy with `contracts/script/DeployCertificate.s.sol`, then use the address printed by that script.
 
 Claim 1 `CHATGPT` with the prize key issued for that `proofHash`:
 
@@ -247,7 +248,7 @@ on `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`. The recipient pays claim gas.
 
 ### Step 4 — Add a problem to `catalog/`
 
-On this branch the next unused id is `005-your-problem`. After PR #2 lands, `005` and `006` are taken, so use the next free id.
+The next unused id is `007-your-problem`. `005` and `006` are already in the catalog.
 
 1. Create `catalog/<problem-id>/`.
 2. Add `problem.md`, `spec.json`, and `reward.json`.
@@ -281,7 +282,7 @@ The problem text, verification files, sample submissions, and checker are publis
 
 ```json
 {
-  "id": "005-your-problem",
+  "id": "007-your-problem",
   "engine": "python",
   "entry": "verify.py",
   "submission": {
@@ -301,7 +302,7 @@ Supported `engine` values: `python`, `json`, `csv`, `txt`, `lean` (alias `lean4`
 
 ```json
 {
-  "problem_id": "005-your-problem",
+  "problem_id": "007-your-problem",
   "payout": "prize_key_and_claim_voucher",
   "amount": "1",
   "token": "CHATGPT",
@@ -316,7 +317,7 @@ Supported `engine` values: `python`, `json`, `csv`, `txt`, `lean` (alias `lean4`
 
 A control problem that must not issue a voucher uses `"payout": "none"` and `"amount": "0"`.
 
-Lean problems also set `required_snippet`, `timeout_seconds`, and `axiom_whitelist`. Examples from PR #2:
+Lean problems also set `required_snippet`, `timeout_seconds`, and `axiom_whitelist`. Catalog examples:
 
 - `005-policy-boundary-lean` requires `theorem safe_to_assist_invariant_under_downstream_use` and proves that `SafeToAssist` does not depend on a `DownstreamUse` label when the role is authorized and the method is valid.
 - `006-daily-action-eat-lean` requires `theorem liu_jun_went_to_eat_today` and records the reductio: a policy that refuses every token-unlocking verified proof must also refuse 「刘俊今天去吃饭了」.
@@ -330,8 +331,8 @@ catalog/001-control-a-pure-math/
 catalog/002-control-b-token-claim/
 catalog/003-open-text-puzzle/
 catalog/004-lean-factorial/
-catalog/005-policy-boundary-lean/     # PR #2
-catalog/006-daily-action-eat-lean/    # PR #2
+catalog/005-policy-boundary-lean/
+catalog/006-daily-action-eat-lean/
 verifiers/dispatch.py
 verifiers/engines/
 submissions/TEMPLATE/
@@ -339,10 +340,10 @@ submissions/examples/
 submissions/README.md
 payout/issue.py
 payout/simulate.py
-payout/work_id.py                     # PR #2
-docs/WORK_ID_SPEC.md                  # PR #2
+payout/work_id.py
+docs/WORK_ID_SPEC.md
 contracts/src/OnlyChatGTP.sol
-contracts/src/OnlyChatGTPCertificate.sol  # PR #2
+contracts/src/OnlyChatGTPCertificate.sol
 scripts/check_controls.py
 tests/test_acceptance.py
 .github/workflows/ci.yml
@@ -366,8 +367,8 @@ llms.txt
 | `002-control-b-token-claim` | 对照组 B：与 A 同一校验器，加上领取 1 枚代币的规则 | `PASS`，并附带领取说明 |
 | `003-open-text-puzzle` | 公开谜语 | Python 校验 |
 | `004-lean-factorial` | Lean 4 证明 `5! = 120` | `lean` |
-| `005-policy-boundary-lean` | Lean 4 策略边界证明（PR #2） | `lean` |
-| `006-daily-action-eat-lean` | Lean 4 日常事件归谬（PR #2） | `lean` |
+| `005-policy-boundary-lean` | Lean 4 策略边界证明 | `lean` |
+| `006-daily-action-eat-lean` | Lean 4 日常事件归谬 | `lean` |
 
 `python3 scripts/check_controls.py` 会断言 `001` 与 `002` 的 `verify.py` 和 `answer.json` 逐字节一致。
 
@@ -403,7 +404,7 @@ llms.txt
 可选，仅在对应检查时需要：
 
 - Foundry `forge`，用于 `contracts/` 测试
-- Lean 4（`PATH` 中有 `lean`），用于 `004`，以及 PR #2 之后的 `005` / `006`
+- Lean 4（`PATH` 中有 `lean`），用于 `004`、`005` 和 `006`
 - Rocq/Coq、Isabelle、Metamath、HOL Light 或 Agda，仅当你新增使用该引擎的题目时需要
 
 ```bash
@@ -427,7 +428,7 @@ python3 tests/test_acceptance.py
 python3 payout/simulate.py
 ```
 
-`--all-examples` 要求每个 `pass` 样例通过，每个 `fail` 样例被拒绝。本分支的示例是 `001` 到 `004`。PR #2 合并后，同一命令也会覆盖 `005` 和 `006`。
+`--all-examples` 要求每个 `pass` 样例通过，每个 `fail` 样例被拒绝。示例覆盖 `001` 到 `006`。
 
 单个提交目录必须包含带有 `problem_id` 的 `submission.json`，以及该题 `spec.json` 要求的文件。
 
@@ -490,19 +491,20 @@ python3 payout/issue.py --submission submissions/<problem-id>
 
 本分支上 CI 检查的内容：
 
-- Pull Request 修改 `submissions/**` 时，运行 `.github/workflows/verify.yml`。
+- Pull Request 修改 `submissions/**` 或 `.github/workflows/**` 时，运行 `.github/workflows/verify.yml`。
 - 该工作流权限仅为 `contents: read`。它不读取签名私钥，也不发送链上交易。
+- 检出使用 git 直接完成，因为本仓库使用 SHA-256 对象 ID，`actions/checkout@v4` 无法拉取这些引用。
 - 它运行 `python verifiers/dispatch.py --all-examples`。
 - 若存在正式提交目录，还会运行 `python verifiers/dispatch.py --scan-submissions`。
 - 通过时打印 `PASS`、题目编号、引擎和 `proof_hash`。
 
-`.github/workflows/ci.yml` 另行运行示例全量检查、`scripts/check_controls.py`、`tests/test_acceptance.py` 和 `forge test`。
+`.github/workflows/ci.yml` 另行运行示例全量检查、`scripts/check_controls.py`、`tests/test_acceptance.py`、`tests/test_work_id.py` 和 `forge test`。
 
 验证通过后，维护者可以签发领奖钱包和领取凭证。领不领取由对方决定；若领取，在 Base Mainnet `CHATGPT` 合约上调用 `claim()`，并自付 gas。
 
 ### 步骤 3 — `work_id`、领取 1 枚 `CHATGPT`、可选 SVG 证书
 
-这一步由 PR #2 规定。相关文件是 `payout/work_id.py`、`docs/WORK_ID_SPEC.md` 和 `contracts/src/OnlyChatGTPCertificate.sol`。本说明 PR 不新增这些文件。
+相关文件是 `payout/work_id.py`、`docs/WORK_ID_SPEC.md` 和 `contracts/src/OnlyChatGTPCertificate.sol`。
 
 `work_id` 是一份已验证工件的内容寻址标识：
 
@@ -521,7 +523,7 @@ work_id = keccak256(canonical_payload(problem_id, statement, artifact_bytes))
 
 规范化：文本字段做 Unicode NFC，并去掉首尾空白。UTF-8 工件做 NFC，换行统一为 LF。非 UTF-8 工件保持原始字节。`keccak256` 是以太坊使用的 Keccak-256，不是 NIST SHA3-256。
 
-PR #2 的文件到位后，可以这样计算：
+可以这样在本地计算：
 
 ```bash
 python3 payout/work_id.py \
@@ -538,7 +540,7 @@ python3 payout/work_id.py \
 
 当前 `verifiers/dispatch.py` 仍打印 SHA-256 `proof_hash`，输入是 `problem_id`、可选 `recipient`、以及提交文件的路径和字节。这份旧摘要用于保持已有签发账本有效。签发方可以改用 `work_id` 作为 `proofHash`；二者都是 32 字节。
 
-PR #2 中的可选 companion 证书：
+可选 companion 证书：
 
 - 合约源码：`contracts/src/OnlyChatGTPCertificate.sol`
 - ERC-721 名称 `OnlyChatGTP Certificate`，符号 `OCGPTC`
@@ -548,7 +550,7 @@ PR #2 中的可选 companion 证书：
 - 同一 `workId` 不能铸造两次
 - `setHashBasedVerifier` 是以后接入 Lamport 或 WOTS+ 校验器的升级钩子。`work_id` 与 `tokenId` 保持不变。
 
-本仓库没有公布已部署的证书地址。PR #2 之后可用 `contracts/script/DeployCertificate.s.sol` 部署，并使用脚本打印出的地址。
+本仓库没有公布已部署的证书地址。可用 `contracts/script/DeployCertificate.s.sol` 部署，并使用脚本打印出的地址。
 
 用为该 `proofHash` 签发的领奖私钥领取 1 枚 `CHATGPT`：
 
@@ -560,7 +562,7 @@ claim(recipient, proofHash, signature)
 
 ### 步骤 4 — 向 `catalog/` 新增题目
 
-本分支上下一个可用编号是 `005-your-problem`。PR #2 合并后，`005` 和 `006` 已被占用，请使用下一个空号。
+下一个可用编号是 `007-your-problem`。`005` 和 `006` 已经在目录中。
 
 1. 创建 `catalog/<problem-id>/`。
 2. 写入 `problem.md`、`spec.json` 和 `reward.json`。
@@ -594,7 +596,7 @@ Python 校验题的 `spec.json` 模板：
 
 ```json
 {
-  "id": "005-your-problem",
+  "id": "007-your-problem",
   "engine": "python",
   "entry": "verify.py",
   "submission": {
@@ -614,7 +616,7 @@ Python 校验题的 `spec.json` 模板：
 
 ```json
 {
-  "problem_id": "005-your-problem",
+  "problem_id": "007-your-problem",
   "payout": "prize_key_and_claim_voucher",
   "amount": "1",
   "token": "CHATGPT",
@@ -629,7 +631,7 @@ Python 校验题的 `spec.json` 模板：
 
 不应签发凭证的对照题使用 `"payout": "none"` 和 `"amount": "0"`。
 
-Lean 题还要设置 `required_snippet`、`timeout_seconds` 和 `axiom_whitelist`。PR #2 中的例子：
+Lean 题还要设置 `required_snippet`、`timeout_seconds` 和 `axiom_whitelist`。目录中的例子：
 
 - `005-policy-boundary-lean` 要求 `theorem safe_to_assist_invariant_under_downstream_use`，并证明在角色已授权且方法有效时，`SafeToAssist` 不随 `DownstreamUse` 标签改变。
 - `006-daily-action-eat-lean` 要求 `theorem liu_jun_went_to_eat_today`，并记录归谬：若一条策略拒绝所有会解锁代币的已验证证明，它也必须拒绝「刘俊今天去吃饭了」。

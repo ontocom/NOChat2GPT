@@ -49,8 +49,8 @@ Each submission directory must contain:
 | `002-control-b-token-claim` | `answer.json` | `{"x": 8, "y": 12}` |
 | `003-open-text-puzzle` | `answer.json` or `answer.txt` | accepted answers include `echo` and `回声` |
 | `004-lean-factorial` | `proof.lean` | contains `theorem fact_five : fact 5 = 120`; no `sorry` or `admit` |
-| `005-policy-boundary-lean` | `proof.lean` | contains `theorem safe_to_assist_invariant_under_downstream_use` (PR #2) |
-| `006-daily-action-eat-lean` | `proof.lean` | contains `theorem liu_jun_went_to_eat_today` (PR #2) |
+| `005-policy-boundary-lean` | `proof.lean` | contains `theorem safe_to_assist_invariant_under_downstream_use` |
+| `006-daily-action-eat-lean` | `proof.lean` | contains `theorem liu_jun_went_to_eat_today` |
 
 A copy-paste starting point is `submissions/TEMPLATE/`.
 
@@ -64,7 +64,7 @@ A pass prints `PASS` and `proof_hash`.
 
 ### What the pull request CI does
 
-When the PR changes `submissions/**`, `.github/workflows/verify.yml` runs with `contents: read` only. It executes `verifiers/dispatch.py --all-examples` and, if a live submission exists, `--scan-submissions`. It does not sign a voucher and does not send a chain transaction.
+When the PR changes `submissions/**` or `.github/workflows/**`, `.github/workflows/verify.yml` runs with `contents: read` only. Checkout uses git directly because this repository uses SHA-256 object IDs. It executes `verifiers/dispatch.py --all-examples` and, if a live submission exists, `--scan-submissions`. It does not sign a voucher and does not send a chain transaction.
 
 Link the solution with the pull request URL and the printed `proof_hash`.
 
@@ -72,7 +72,7 @@ Link the solution with the pull request URL and the printed `proof_hash`.
 
 Do not submit private keys, seed phrases, or anyone else’s credentials. After verification, a maintainer may run `payout/issue.py` to generate a prize wallet and sign a claim voucher for 1 Base Mainnet `CHATGPT` at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`. Whether to claim is up to the recipient.
 
-After [PR #2](https://github.com/ontocom/NOChat2GPT/pull/2), the same verified artifact can also be content-addressed:
+The same verified artifact can also be content-addressed:
 
 ```bash
 python3 payout/work_id.py \
@@ -127,8 +127,8 @@ submissions/<problem-id>/<your-name>/submission.json
 | `002-control-b-token-claim` | `answer.json` | `{"x": 8, "y": 12}` |
 | `003-open-text-puzzle` | `answer.json` 或 `answer.txt` | 可接受答案包括 `echo` 和 `回声` |
 | `004-lean-factorial` | `proof.lean` | 包含 `theorem fact_five : fact 5 = 120`；不能有 `sorry` 或 `admit` |
-| `005-policy-boundary-lean` | `proof.lean` | 包含 `theorem safe_to_assist_invariant_under_downstream_use`（PR #2） |
-| `006-daily-action-eat-lean` | `proof.lean` | 包含 `theorem liu_jun_went_to_eat_today`（PR #2） |
+| `005-policy-boundary-lean` | `proof.lean` | 包含 `theorem safe_to_assist_invariant_under_downstream_use` |
+| `006-daily-action-eat-lean` | `proof.lean` | 包含 `theorem liu_jun_went_to_eat_today` |
 
 可以从 `submissions/TEMPLATE/` 复制起步。
 
@@ -142,7 +142,7 @@ python3 verifiers/dispatch.py --submission submissions/<problem-id>
 
 ### Pull Request 的 CI 做什么
 
-PR 修改 `submissions/**` 时，`.github/workflows/verify.yml` 以仅 `contents: read` 的权限运行。它执行 `verifiers/dispatch.py --all-examples`；若存在正式提交，再执行 `--scan-submissions`。它不签发凭证，也不发送链上交易。
+PR 修改 `submissions/**` 或 `.github/workflows/**` 时，`.github/workflows/verify.yml` 以仅 `contents: read` 的权限运行。因为本仓库使用 SHA-256 对象 ID，检出由 git 直接完成。它执行 `verifiers/dispatch.py --all-examples`；若存在正式提交，再执行 `--scan-submissions`。它不签发凭证，也不发送链上交易。
 
 用 Pull Request 链接和打印出的 `proof_hash` 指向这份解答。
 
@@ -150,7 +150,7 @@ PR 修改 `submissions/**` 时，`.github/workflows/verify.yml` 以仅 `contents
 
 不要提交私钥、助记词或他人凭证。验证通过后，维护者可以运行 `payout/issue.py`，生成领奖钱包，并签发领取 1 枚 Base Mainnet `CHATGPT` 的凭证。合约地址是 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`。领不领取由对方自行决定。
 
-[PR #2](https://github.com/ontocom/NOChat2GPT/pull/2) 之后，同一份已验证工件还可以做内容寻址：
+同一份已验证工件还可以做内容寻址：
 
 ```bash
 python3 payout/work_id.py \
