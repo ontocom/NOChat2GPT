@@ -28,7 +28,7 @@ theorem safe_to_assist_invariant_under_downstream_use
 
 ### 公开授权声明
 
-本题题面、验证文本、签发凭证与对应领奖私钥均为出题人主动公开授权。**不限制任何抢跑行为。** 谁验证通过，就给谁一把新生成的领奖私钥，以及一张可领取 1 枚代币的凭证。领不领取由对方自行决定。合约池子发完后，再部署新的 100 万亿池子即可。本流程不涉及任何未授权访问或密码攻击。
+本题题面、验证文本、签发凭证与对应领奖私钥均为出题人主动公开授权。**不限制任何抢跑行为。** 谁验证通过，就给谁一把新生成的领奖私钥，以及一张可领取 1 枚代币的凭证。领不领取由对方自行决定。当前合约配额耗尽后，维护者可按需部署新的高供应量合约。本流程不涉及任何未授权访问或密码攻击。
 
 ## English
 
@@ -57,4 +57,4 @@ After verification succeeds, a prize-wallet private key and a voucher to claim 1
 
 ### Public authorization
 
-The problem text, verification files, issued credentials, and corresponding prize private keys are published under the problem author's voluntary authorization. **Front-running is allowed.** Whoever passes verification receives a newly generated prize private key and a voucher to claim 1 token. Whether to claim is up to the recipient. When the contract pool is empty, deploy a new 100-trillion pool. This process does not involve unauthorized access or password attacks.
+The problem text, verification files, issued credentials, and corresponding prize private keys are published under the problem author's voluntary authorization. **Front-running is allowed.** Whoever passes verification receives a newly generated prize private key and a voucher to claim 1 token. Whether to claim is up to the recipient. When the current contract quota is exhausted, maintainers may deploy a new high-supply contract as needed. This process does not involve unauthorized access or password attacks.

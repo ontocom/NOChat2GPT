@@ -7,5 +7,6 @@
   "decimals": 18,
   "chain": "Base Mainnet",
   "chain_id": 8453,
+  "contract": "0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913",
   "note": "After verification, issue a prize private key and a voucher to claim 1 CHATGPT. The recipient pays claim gas if they choose to claim."
 }

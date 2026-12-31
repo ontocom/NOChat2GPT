@@ -1,5 +1,8 @@
 # 用法 / Usage
 
+**公开验证，链上存证。**  
+**Publicly verifiable artifacts with on-chain attestation.**
+
 本页保存从首页移出的详细步骤、`submission.json` 结构和题目模板。首页说明见 [README.md](../README.md)。
 
 This page holds the detailed steps, `submission.json` schema, and problem templates moved off the front page. The short guide is [README.md](../README.md).
@@ -22,14 +25,16 @@ This page holds the detailed steps, `submission.json` schema, and problem templa
 ```bash
 git clone https://github.com/ontocom/NOChat2GPT.git
 cd NOChat2GPT
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-`requirements.txt` 目前安装 `eth-account`。不要提交 `.env` 或真实私钥。
+`requirements.txt` 目前安装 `eth-account`（以及 `work_id` 计算所需的 `eth-hash`）。请在虚拟环境中安装依赖后再运行测试。若直接执行 `python3 -m unittest discover -s tests` 且未安装依赖，`tests/test_work_id.py` 会因缺少 `eth_hash` / `pycryptodome` 报 `ModuleNotFoundError`。不要提交 `.env` 或真实私钥。
 
 ### 本地验证
 
-在仓库根目录运行：
+在仓库根目录、已激活的虚拟环境中运行：
 
 ```bash
 python3 verifiers/dispatch.py --all-examples
@@ -38,6 +43,7 @@ python3 verifiers/dispatch.py --submission submissions/examples/002-control-b-to
 python3 scripts/check_controls.py
 python3 tests/test_acceptance.py
 python3 tests/test_work_id.py
+python3 -m unittest discover -s tests
 python3 payout/simulate.py
 ```
 
@@ -45,7 +51,7 @@ python3 payout/simulate.py
 
 单个提交目录必须包含带有 `problem_id` 的 `submission.json`，以及该题 `spec.json` 要求的文件。
 
-形式化工具链缺失时，对应引擎返回 `SKIP`。若要把缺失工具改为失败，设置对应开关：`ENABLE_LEAN=1`、`ENABLE_ROCQ=1`、`ENABLE_ISABELLE=1`、`ENABLE_METAMATH=1`、`ENABLE_HOLLIGHT=1`、`ENABLE_AGDA=1`。HOL Light 还需要 `HOLLIGHT_DIR`。
+形式化工具链缺失时，对应引擎返回 `SKIP`。若要把缺失工具改为失败，设置对应开关：`ENABLE_LEAN=1`、`ENABLE_ROCQ=1`、`ENABLE_ISABELLE=1`、`ENABLE_METAMATH=1`、`ENABLE_HOLLIGHT=1`、`ENABLE_AGDA=1`。HOL Light 还需要 `HOLLIGHT_DIR`。CI 会安装 Lean 4（`lean-toolchain` 固定为 `leanprover/lean4:v4.37.1`）并设置 `ENABLE_LEAN=1`，因此 `004`、`005`、`006` 的通过样例必须真正通过 Lean 检查，失败样例必须被拦截。
 
 合约测试：
 
@@ -60,8 +66,10 @@ forge test
 
 ```bash
 cp .env.example .env
-python3 payout/issue.py --submission submissions/<problem-id>
+python3 payout/issue.py --submission submissions/<problem-id> --chain-id 8453 --contract 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913
 ```
+
+Base Sepolia 的 chain ID 是 `84532`，Base Mainnet 的 chain ID 是 `8453`。漏传 `--chain-id` 或 `--contract` 时，签发脚本会提示当前网络，避免把测试网参数签进主网凭证。本地干跑才使用 `--allow-placeholder`。
 
 对照组 A 的 `"payout"` 为 `"none"`，不能签发凭证。
 
@@ -107,11 +115,12 @@ CI 检查的内容：
 - Pull Request 修改 `submissions/**` 或 `.github/workflows/**` 时，运行 `.github/workflows/verify.yml`。
 - 该工作流权限仅为 `contents: read`。它不读取签名私钥，也不发送链上交易。
 - 检出使用 git 直接完成，因为本仓库使用 SHA-256 对象 ID，`actions/checkout@v4` 无法拉取这些引用。
+- 它先执行 `pip install -r requirements.txt`，再安装 Lean 4，并设置 `ENABLE_LEAN=1`。
 - 它运行 `python verifiers/dispatch.py --all-examples`。
 - 若存在正式提交目录，还会运行 `python verifiers/dispatch.py --scan-submissions`。
-- 通过时打印 `PASS`、题目编号、引擎和 `proof_hash`。
+- 通过时打印 `PASS`、题目编号、引擎和 `proof_hash`。`004`–`006` 在 CI 中实际运行 Lean，不再输出 `SKIP`。
 
-`.github/workflows/ci.yml` 另行运行示例全量检查、`scripts/check_controls.py`、`tests/test_acceptance.py`、`tests/test_work_id.py` 和 `forge test`。
+`.github/workflows/ci.yml` 另行运行示例全量检查、`scripts/check_controls.py`、`tests/test_acceptance.py`、`tests/test_work_id.py` 和 `forge test`。该工作流同样安装 Lean 4 并设置 `ENABLE_LEAN=1`。
 
 验证通过后，维护者可以签发领奖钱包和领取凭证。领不领取由对方决定；若领取，在 Base Mainnet `CHATGPT` 合约上调用 `claim()`，并自付 gas。
 
@@ -145,13 +154,13 @@ python3 payout/work_id.py \
   --artifact submissions/examples/004-lean-factorial/pass/proof.lean
 ```
 
-同一个 32 字节值 1:1 绑定三个空间：
+`work_id` 是基于 keccak256 的 32 字节内容寻址值。签发方若要把领取凭证或 ERC-721 证书绑定到该工件，可以使用 `work_id`。
 
-1. **领取用的 `proofHash`。** 在 Base Mainnet `CHATGPT` 合约 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913` 上，`proofHash = bytes32(work_id)`。每个 `proofHash` 领取 1 枚 `CHATGPT`。
+1. **领取用的 `proofHash`。** 在 Base Mainnet `CHATGPT` 合约 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913` 上，签发方可以把 `work_id` 用作 `proofHash`。每个 `proofHash` 领取 1 枚 `CHATGPT`。
 2. **可选 claim-key。** `claim_key = keccak256("NOChat2GPT/claim_key/v1" || 0x00 || work_id || recipient)`。
 3. **证书 `tokenId`。** `tokenId = uint256(work_id)`。
 
-当前 `verifiers/dispatch.py` 仍打印 SHA-256 `proof_hash`，输入是 `problem_id`、可选 `recipient`、以及提交文件的路径和字节。这份旧摘要用于保持已有签发账本有效。签发方可以改用 `work_id` 作为 `proofHash`；二者都是 32 字节。
+验证器 `dispatch.py` 当前输出兼容旧版台账的 SHA-256 `proof_hash`；若需与 ERC-721 证书及新凭证绑定，可使用 `payout/work_id.py` 计算基于 keccak256 的 32 字节 `work_id`。二者算法不同，当前打印值也不相同。
 
 可选 companion 证书：
 
@@ -269,14 +278,16 @@ Optional, only for the matching checks:
 ```bash
 git clone https://github.com/ontocom/NOChat2GPT.git
 cd NOChat2GPT
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-`requirements.txt` currently installs `eth-account`. Do not commit `.env` or real private keys.
+`requirements.txt` currently installs `eth-account` and `eth-hash`, which `work_id` needs. Install those packages in a virtual environment before running tests. Running `python3 -m unittest discover -s tests` without them makes `tests/test_work_id.py` fail with `ModuleNotFoundError` for missing `eth_hash` / `pycryptodome`. Do not commit `.env` or real private keys.
 
 ### Verify locally
 
-Run these from the repository root.
+Run these from the repository root, with the virtual environment activated.
 
 ```bash
 python3 verifiers/dispatch.py --all-examples
@@ -285,6 +296,7 @@ python3 verifiers/dispatch.py --submission submissions/examples/002-control-b-to
 python3 scripts/check_controls.py
 python3 tests/test_acceptance.py
 python3 tests/test_work_id.py
+python3 -m unittest discover -s tests
 python3 payout/simulate.py
 ```
 
@@ -292,7 +304,7 @@ python3 payout/simulate.py
 
 A single submission directory must contain `submission.json` with `problem_id`, plus the files required by that problem’s `spec.json`.
 
-Formal engines print `SKIP` when the toolchain is missing. To turn a missing tool into a failure, set the matching flag: `ENABLE_LEAN=1`, `ENABLE_ROCQ=1`, `ENABLE_ISABELLE=1`, `ENABLE_METAMATH=1`, `ENABLE_HOLLIGHT=1`, `ENABLE_AGDA=1`. HOL Light also needs `HOLLIGHT_DIR`.
+Formal engines print `SKIP` when the toolchain is missing. To turn a missing tool into a failure, set the matching flag: `ENABLE_LEAN=1`, `ENABLE_ROCQ=1`, `ENABLE_ISABELLE=1`, `ENABLE_METAMATH=1`, `ENABLE_HOLLIGHT=1`, `ENABLE_AGDA=1`. HOL Light also needs `HOLLIGHT_DIR`. CI installs Lean 4 (`lean-toolchain` pins `leanprover/lean4:v4.37.1`) and sets `ENABLE_LEAN=1`, so the passing samples for `004`, `005`, and `006` must actually pass Lean, and the failing samples must be rejected.
 
 Contract tests:
 
@@ -307,8 +319,10 @@ Maintainer issuance, after `.env` names a real signer and the deployed `CHATGPT`
 
 ```bash
 cp .env.example .env
-python3 payout/issue.py --submission submissions/<problem-id>
+python3 payout/issue.py --submission submissions/<problem-id> --chain-id 8453 --contract 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913
 ```
+
+Base Sepolia chain ID is `84532`. Base Mainnet chain ID is `8453`. If `--chain-id` or `--contract` is omitted, the issuance script prints the network it is about to sign for, so a testnet default is not silently used for a mainnet voucher. `--allow-placeholder` is only for local dry runs.
 
 Control A has `"payout": "none"` and cannot issue a voucher.
 
@@ -354,11 +368,12 @@ What CI checks:
 - `.github/workflows/verify.yml` runs when a pull request changes `submissions/**` or `.github/workflows/**`.
 - The workflow permission is `contents: read`. It does not load a signer key and does not send a chain transaction.
 - Checkout uses git directly, because this repository uses SHA-256 object IDs and `actions/checkout@v4` cannot fetch those refs.
+- It runs `pip install -r requirements.txt`, installs Lean 4, and sets `ENABLE_LEAN=1`.
 - It runs `python verifiers/dispatch.py --all-examples`.
 - If a live submission directory exists, it also runs `python verifiers/dispatch.py --scan-submissions`.
-- A pass prints `PASS`, the problem id, the engine, and `proof_hash`.
+- A pass prints `PASS`, the problem id, the engine, and `proof_hash`. Problems `004`–`006` run Lean in CI and no longer print `SKIP`.
 
-`.github/workflows/ci.yml` separately runs the example sweep, `scripts/check_controls.py`, `tests/test_acceptance.py`, `tests/test_work_id.py`, and `forge test`.
+`.github/workflows/ci.yml` separately runs the example sweep, `scripts/check_controls.py`, `tests/test_acceptance.py`, `tests/test_work_id.py`, and `forge test`. That workflow also installs Lean 4 and sets `ENABLE_LEAN=1`.
 
 After verification, a maintainer may issue a prize wallet and a claim voucher. The recipient decides whether to call `claim()` on the Base Mainnet `CHATGPT` contract and pays that gas.
 
@@ -392,13 +407,13 @@ python3 payout/work_id.py \
   --artifact submissions/examples/004-lean-factorial/pass/proof.lean
 ```
 
-The same 32 bytes bind three spaces 1:1:
+`work_id` is a keccak256 32-byte content address. An issuer who binds a claim voucher or an ERC-721 certificate to that artifact can use `work_id`.
 
-1. **Claim `proofHash`.** `proofHash = bytes32(work_id)` on Base Mainnet `CHATGPT` at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`. Each `proofHash` claims 1 `CHATGPT`.
+1. **Claim `proofHash`.** On Base Mainnet `CHATGPT` at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, an issuer may use `work_id` as `proofHash`. Each `proofHash` claims 1 `CHATGPT`.
 2. **Optional claim-key.** `claim_key = keccak256("NOChat2GPT/claim_key/v1" || 0x00 || work_id || recipient)`.
 3. **Certificate `tokenId`.** `tokenId = uint256(work_id)`.
 
-Current `verifiers/dispatch.py` still prints a SHA-256 `proof_hash` over `problem_id`, optional `recipient`, and submitted file paths and bytes. That legacy digest keeps existing issuance ledgers valid. An issuer may use `work_id` as `proofHash`; both values are 32 bytes.
+Verifier `dispatch.py` currently prints a legacy-ledger-compatible SHA-256 `proof_hash`. To bind an ERC-721 certificate or a new voucher, compute the keccak256 32-byte `work_id` with `payout/work_id.py`. The two digests use different algorithms, and the values currently printed are not the same.
 
 Optional companion certificate:
 

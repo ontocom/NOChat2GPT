@@ -1,1 +1,1 @@
-"""Verification router for the onlychatGTP catalog."""
+"""Verification router for the NOChat2GPT catalog."""

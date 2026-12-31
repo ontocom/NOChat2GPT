@@ -44,7 +44,7 @@ work_id = keccak256(canonical_payload(problem_id, statement, artifact_bytes))
 1. **Base Mainnet `CHATGPT` 领币 `proofHash`**  
    合约 [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913)，总量 `2^256 - 1`。  
    `proofHash = bytes32(work_id)`。每个 `proofHash` 只能领取 1 枚 `CHATGPT`。  
-   现有 `verifiers/dispatch.py` 仍输出原来的 SHA-256 `proof_hash`，以免破坏已有签发账本。签发方可改用 `work_id` 作为 `proofHash`，二者都是 32 字节。
+   验证器 `dispatch.py` 当前输出兼容旧版台账的 SHA-256 `proof_hash`；若需与 ERC-721 证书及新凭证绑定，可使用 `payout/work_id.py` 计算基于 keccak256 的 32 字节 `work_id`。二者算法不同，当前打印值也不相同。签发方可以把 `work_id` 用作领取 `proofHash`。
 
 2. **可选的确定性领奖密钥 / 凭证绑定**  
    `claim_key = keccak256("NOChat2GPT/claim_key/v1" || 0x00 || work_id || recipient)`  
@@ -120,7 +120,7 @@ The same `work_id` is:
 1. **The Base Mainnet `CHATGPT` claim `proofHash`**  
    Token contract [`0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`](https://basescan.org/address/0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913), supply `2^256 - 1`.  
    `proofHash = bytes32(work_id)`. Each `proofHash` claims 1 `CHATGPT`.  
-   Existing `verifiers/dispatch.py` still prints the legacy SHA-256 `proof_hash` so current issuance ledgers stay valid. An issuer may use `work_id` as `proofHash`; both values are 32 bytes.
+   Verifier `dispatch.py` currently prints a legacy-ledger-compatible SHA-256 `proof_hash`. To bind an ERC-721 certificate or a new voucher, compute the keccak256 32-byte `work_id` with `payout/work_id.py`. The two digests use different algorithms, and the values currently printed are not the same. An issuer may use `work_id` as the claim `proofHash`.
 
 2. **Optional deterministic claim-key / voucher binding**  
    `claim_key = keccak256("NOChat2GPT/claim_key/v1" || 0x00 || work_id || recipient)`  

@@ -1,7 +1,7 @@
 # Submission rules / 提交规范
 
-**Verify everything, and get the verification of your verification.**  
-**验证一切，并获取你的验证的验证**
+**Publicly verifiable artifacts with on-chain attestation.**  
+**公开验证，链上存证。**
 
 Project purpose, authorization, token, and usage: [README.md](../README.md), [docs/USAGE.md](../docs/USAGE.md), [MANIFESTO.md](../MANIFESTO.md), [llms.txt](../llms.txt).
 

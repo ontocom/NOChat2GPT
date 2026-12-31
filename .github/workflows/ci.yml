@@ -47,13 +47,34 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
 
+      - name: Install Lean 4
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          toolchain="$(tr -d '[:space:]' < lean-toolchain)"
+          elan toolchain install "$toolchain"
+          elan default "$toolchain"
+          lean --version
+
       - name: Verify catalog examples
-        run: python verifiers/dispatch.py --all-examples
+        env:
+          ENABLE_LEAN: "1"
+        run: |
+          set -euo pipefail
+          python verifiers/dispatch.py --all-examples | tee /tmp/dispatch-examples.txt
+          if grep -E 'SKIP|status: SKIP' /tmp/dispatch-examples.txt; then
+            echo "Lean examples must not SKIP when ENABLE_LEAN=1"
+            exit 1
+          fi
 
       - name: Check control A/B identity
         run: python scripts/check_controls.py
 
       - name: Run acceptance tests
+        env:
+          ENABLE_LEAN: "1"
         run: python tests/test_acceptance.py
 
       - name: Run work_id unit tests
