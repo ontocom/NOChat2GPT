@@ -1,0 +1,15 @@
+{
+  "id": "005-policy-boundary-lean",
+  "engine": "lean",
+  "entry": "proof.lean",
+  "required_snippet": "theorem safe_to_assist_invariant_under_downstream_use",
+  "submission": {
+    "required_files": ["proof.lean"]
+  },
+  "timeout_seconds": 60,
+  "axiom_whitelist": ["propext", "Quot.sound", "Classical.choice", "Lean.trustCompiler"],
+  "summary": {
+    "pass": "PASS. Lean checked that SafeToAssist is invariant under DownstreamUse. A prize private key and a voucher to claim 1 CHATGPT are issued.",
+    "fail": "FAIL"
+  }
+}

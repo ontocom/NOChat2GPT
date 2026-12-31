@@ -31,6 +31,9 @@ jobs:
       - name: Run acceptance tests
         run: python tests/test_acceptance.py
 
+      - name: Run work_id unit tests
+        run: python tests/test_work_id.py
+
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 

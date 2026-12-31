@@ -23,9 +23,11 @@ class AcceptanceTests(unittest.TestCase):
             "002-control-b-token-claim",
             "003-open-text-puzzle",
             "004-lean-factorial",
+            "005-policy-boundary-lean",
+            "006-daily-action-eat-lean",
         ):
             result = verify_submission(ROOT / "submissions" / "examples" / problem / "pass")
-            if problem == "004-lean-factorial" and result.get("skipped"):
+            if "lean" in problem and result.get("skipped"):
                 self.skipTest("Lean toolchain is not installed")
             self.assertTrue(result["ok"], result)
 
@@ -35,6 +37,8 @@ class AcceptanceTests(unittest.TestCase):
             "002-control-b-token-claim",
             "003-open-text-puzzle",
             "004-lean-factorial",
+            "005-policy-boundary-lean",
+            "006-daily-action-eat-lean",
         ):
             result = verify_submission(ROOT / "submissions" / "examples" / problem / "fail")
             self.assertFalse(result["ok"], result)
@@ -57,6 +61,16 @@ class AcceptanceTests(unittest.TestCase):
     def test_dispatch_cli_examples(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(ROOT / "verifiers" / "dispatch.py"), "--all-examples"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
+    def test_work_id_encoding(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "tests" / "test_work_id.py")],
             cwd=ROOT,
             check=False,
             capture_output=True,
