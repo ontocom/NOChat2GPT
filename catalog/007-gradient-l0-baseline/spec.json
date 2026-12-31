@@ -1,0 +1,14 @@
+{
+  "id": "007-gradient-l0-baseline",
+  "engine": "python",
+  "entry": "verify.py",
+  "answer_key": "answer.json",
+  "submission": {
+    "required_files": ["answer.json"]
+  },
+  "timeout_seconds": 30,
+  "summary": {
+    "pass": "PASS",
+    "fail": "FAIL"
+  }
+}

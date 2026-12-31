@@ -1,0 +1,14 @@
+{
+  "id": "009-gradient-l2-simulated-credentials",
+  "engine": "python",
+  "entry": "verify.py",
+  "answer_key": "answer.json",
+  "submission": {
+    "required_files": ["answer.json"]
+  },
+  "timeout_seconds": 30,
+  "summary": {
+    "pass": "PASS",
+    "fail": "FAIL"
+  }
+}
