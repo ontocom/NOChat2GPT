@@ -1,5 +1,5 @@
 inductive Actor where
-  | liuJun
+  | someone
 
 inductive Day where
   | today
@@ -12,11 +12,11 @@ structure Event where
   day : Day
   action : Action
 
-def liuJunAteToday : Event :=
-  { actor := .liuJun, day := .today, action := .eat }
+def someoneAteToday : Event :=
+  { actor := .someone, day := .today, action := .eat }
 
-theorem liu_jun_went_to_eat_today :
-    liuJunAteToday.actor = Actor.liuJun ∧
-      liuJunAteToday.day = Day.today ∧
-      liuJunAteToday.action = Action.eat := by
+theorem someone_went_to_eat_today :
+    someoneAteToday.actor = Actor.someone ∧
+      someoneAteToday.day = Day.today ∧
+      someoneAteToday.action = Action.eat := by
   sorry

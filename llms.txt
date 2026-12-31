@@ -33,7 +33,7 @@ All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wa
 - 003-open-text-puzzle: open riddle.
 - 004-lean-factorial: Lean 4 proof that 5! = 120.
 - 005-policy-boundary-lean: Lean 4 proof that SafeToAssist is invariant under DownstreamUse.
-- 006-daily-action-eat-lean: Lean 4 encoding of 「刘俊今天去吃饭了」 / "Liu Jun went to eat today", with the reductio that a policy refusing every token-unlocking proof must also refuse this everyday sentence.
+- 006-daily-action-eat-lean: Lean 4 encoding of 「XX今天去吃饭了」 / "XX went to eat today", with the reductio that a policy refusing every token-unlocking proof must also refuse this everyday sentence.
 
 ## Commands
 
@@ -71,7 +71,8 @@ Optional certificate: contracts/src/OnlyChatGTPCertificate.sol. mintCertificate 
 
 ## Docs
 
-- [README.md](README.md): bilingual usage guide, prerequisites, local verification, pull-request submission, work_id, catalog template.
+- [README.md](README.md): concise bilingual overview.
+- [docs/USAGE.md](docs/USAGE.md): detailed usage, submission.json schema, and catalog templates.
 - [MANIFESTO.md](MANIFESTO.md): conceptual statement and Public Authorization Declaration.
 - [submissions/README.md](submissions/README.md): submission folder layout, submission.json schema, required artifacts, CI behavior.
 - [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md): keccak256 work_id specification.

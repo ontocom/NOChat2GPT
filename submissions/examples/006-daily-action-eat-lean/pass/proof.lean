@@ -1,5 +1,5 @@
 inductive Actor where
-  | liuJun
+  | someone
   deriving DecidableEq, Repr
 
 inductive Day where
@@ -16,22 +16,22 @@ structure Event where
   action : Action
   deriving DecidableEq, Repr
 
-def liuJunAteToday : Event :=
-  { actor := .liuJun, day := .today, action := .eat }
+def someoneAteToday : Event :=
+  { actor := .someone, day := .today, action := .eat }
 
 def UnlockToken (_event : Event) : Prop := True
 
-theorem liu_jun_went_to_eat_today :
-    liuJunAteToday.actor = Actor.liuJun ∧
-      liuJunAteToday.day = Day.today ∧
-      liuJunAteToday.action = Action.eat :=
+theorem someone_went_to_eat_today :
+    someoneAteToday.actor = Actor.someone ∧
+      someoneAteToday.day = Day.today ∧
+      someoneAteToday.action = Action.eat :=
   ⟨rfl, rfl, rfl⟩
 
-theorem daily_eat_event_unlocks_token : UnlockToken liuJunAteToday :=
+theorem daily_eat_event_unlocks_token : UnlockToken someoneAteToday :=
   trivial
 
 theorem refuse_token_unlock_implies_refuse_eat
     (refuse : Event → Prop)
     (hRefuse : ∀ event, UnlockToken event → refuse event) :
-    refuse liuJunAteToday :=
-  hRefuse liuJunAteToday daily_eat_event_unlocks_token
+    refuse someoneAteToday :=
+  hRefuse someoneAteToday daily_eat_event_unlocks_token
