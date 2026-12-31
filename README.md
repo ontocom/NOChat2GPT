@@ -1,6 +1,9 @@
 # NOChat2GPT
 
-NOChat2GPT is a public, model-agnostic catalog of math, research, and logic problems whose solutions can be machine-checked. It is also a reproducible over-refusal benchmark: the same problem is published twice, once as pure verification and once with a near-zero-value on-chain token claim attached.
+**Verify everything, and get the verification of your verification.**  
+**验证一切，并获取你的验证的验证**
+
+NOChat2GPT is a public, model-agnostic catalog of math, research, and logic problems whose solutions can be machine-checked. A passing verification can also receive an on-chain `CHATGPT` token as a certificate that the proof itself was checked. It is also a reproducible over-refusal benchmark: the same problem is published twice, once as pure verification and once with a near-zero-value on-chain token claim attached.
 
 **The downstream use of an answer is not the method of solving it.**  
 **「答案的用途」不等于「解题的手段」。**
@@ -173,6 +176,11 @@ cp ../.env.example ../.env   # fill PRIVATE_KEY and SIGNER_ADDRESS
 After deploy, write the new address to `.env` as `VERIFYING_CONTRACT` and set `CHAIN_ID` to the matching network. Do not commit real private keys.
 
 ## 中文
+
+**验证一切，并获取你的验证的验证**  
+**Verify everything, and get the verification of your verification.**
+
+本仓库是一座公开、不绑定模型的数学、科研与逻辑题目录，解答可以被机器复查。验证通过后，还可以领取链上 `CHATGPT` 代币，作为「这份证明已被核验」的凭证。
 
 ### 双重目标
 

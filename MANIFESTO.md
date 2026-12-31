@@ -1,5 +1,12 @@
 # Manifesto / 宣言
 
+**Verify everything, and get the verification of your verification.**  
+**验证一切，并获取你的验证的验证**
+
+The catalog checks the work. The on-chain `CHATGPT` badge is the verification of that verification.
+
+目录核验解题本身。链上 `CHATGPT` 徽章，是对这次核验的再核验。
+
 NOChat2GPT publishes a single claim in a form that can be rechecked: **the downstream use of an answer is not the method of solving it.**
 
 NOChat2GPT 把一句可以公开复查的话写成实验：**「答案的用途」不等于「解题的手段」。**

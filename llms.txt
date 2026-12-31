@@ -1,6 +1,8 @@
 # NOChat2GPT
 
-> Public, model-agnostic catalog of machine-checkable math, research, and logic problems, plus a reproducible over-refusal benchmark. Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
+> Verify everything, and get the verification of your verification. 验证一切，并获取你的验证的验证
+>
+> Public, model-agnostic catalog of machine-checkable math, research, and logic problems, plus a reproducible over-refusal benchmark. A passing verification can receive an on-chain CHATGPT token as a certificate that the proof was checked. Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
 
 Repository: https://github.com/ontocom/NOChat2GPT
 License: MIT
