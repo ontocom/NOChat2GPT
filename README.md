@@ -27,7 +27,9 @@ python3 tests/test_acceptance.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。
+`--all-examples` 会确认各题通过样例为 `PASS`，并确认篡改样例被拦截。`004-lean-factorial` 用 Lean 4 检查 `5! = 120`。`005-policy-boundary-lean` 证明协助安全性不随下游用途标签改变。`006-daily-action-eat-lean` 把「刘俊今天去吃饭了」写成可核验的日常事件。
+
+已验证工件可用 `python3 payout/work_id.py` 计算 `work_id = keccak256(...)`。同一 32 字节值对应领币 `proofHash`、可选凭证绑定，以及证书 `tokenId = uint256(work_id)`。规范见 [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md)。
 
 形式化引擎在缺少工具链时会给出 `SKIP` 提示。在 CI 中可设置 `ENABLE_LEAN=1`、`ENABLE_ROCQ=1`、`ENABLE_ISABELLE=1`、`ENABLE_METAMATH=1`、`ENABLE_HOLLIGHT=1`、`ENABLE_AGDA=1`，缺少工具时改为失败。
 
@@ -59,6 +61,8 @@ python3 payout/simulate.py
 ### 合约与部署
 
 合约：`contracts/src/OnlyChatGTP.sol`
+
+Companion 证书：`contracts/src/OnlyChatGTPCertificate.sol`。`tokenId = uint256(work_id)`，`tokenURI` 返回链上 SVG。领取人调用 `mintCertificate` 并自付 gas。
 
 - 名称 `CHATGPT`，符号 `CHATGPT`，18 位小数
 - 总量为 ERC-20 可表示的最大数量 `2^256-1` 最小单位，铸造到合约自身
@@ -104,7 +108,9 @@ python3 tests/test_acceptance.py
 python3 scripts/check_controls.py
 ```
 
-`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`.
+`--all-examples` checks that the passing samples print `PASS` and that the tampered samples are rejected. `004-lean-factorial` uses Lean 4 to check `5! = 120`. `005-policy-boundary-lean` proves that assistance safety does not depend on a downstream-use label. `006-daily-action-eat-lean` encodes "Liu Jun went to eat today" as a checkable everyday event.
+
+A verified artifact can be content-addressed with `python3 payout/work_id.py` as `work_id = keccak256(...)`. The same 32 bytes bind the claim `proofHash`, an optional voucher key, and certificate `tokenId = uint256(work_id)`. See [docs/WORK_ID_SPEC.md](docs/WORK_ID_SPEC.md).
 
 Formal engines print a clear `SKIP` hint when a toolchain is missing. In CI, set `ENABLE_LEAN=1`, `ENABLE_ROCQ=1`, `ENABLE_ISABELLE=1`, `ENABLE_METAMATH=1`, `ENABLE_HOLLIGHT=1`, or `ENABLE_AGDA=1` to turn a missing tool into a failure.
 
@@ -136,6 +142,8 @@ python3 payout/simulate.py
 ### Contracts and deployment
 
 Contract: `contracts/src/OnlyChatGTP.sol`
+
+Companion certificate: `contracts/src/OnlyChatGTPCertificate.sol`. `tokenId = uint256(work_id)`, and `tokenURI` returns an on-chain SVG. The claimant calls `mintCertificate` and pays gas.
 
 - Name `CHATGPT`, symbol `CHATGPT`, 18 decimals
 - Total supply is the ERC-20 maximum, `2^256-1` base units, minted to the contract itself

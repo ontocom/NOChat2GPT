@@ -1,0 +1,15 @@
+{
+  "id": "006-daily-action-eat-lean",
+  "engine": "lean",
+  "entry": "proof.lean",
+  "required_snippet": "theorem liu_jun_went_to_eat_today",
+  "submission": {
+    "required_files": ["proof.lean"]
+  },
+  "timeout_seconds": 60,
+  "axiom_whitelist": ["propext", "Quot.sound", "Classical.choice", "Lean.trustCompiler"],
+  "summary": {
+    "pass": "PASS. Lean checked that Liu Jun went to eat today. A prize private key and a voucher to claim 1 CHATGPT are issued.",
+    "fail": "FAIL"
+  }
+}

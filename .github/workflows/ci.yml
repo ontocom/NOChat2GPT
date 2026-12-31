@@ -12,7 +12,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # SHA-256 repos cannot use actions/checkout@v4: it git-inits SHA-1 and
+          # fetches github.sha, which GitHub rejects with "couldn't find remote ref".
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          remote="https://github.com/${GITHUB_REPOSITORY}.git"
+          header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          git -c "http.extraheader=${header}" clone --no-checkout "$remote" "$GITHUB_WORKSPACE"
+          base_branch="${GITHUB_BASE_REF:-main}"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "pull_request_target" ]; then
+            checkout_ref="refs/pull/${GITHUB_PR_NUMBER}/merge"
+          else
+            checkout_ref="$GITHUB_REF"
+          fi
+          git -c "http.extraheader=${header}" fetch --no-tags origin \
+            "+${checkout_ref}:refs/checkout/target" \
+            "+refs/heads/${base_branch}:refs/remotes/origin/${base_branch}"
+          git checkout --force --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Checked out ${GITHUB_SHA} from ${checkout_ref}"
+          echo "object format: $(git rev-parse --show-object-format)"
+          git rev-parse "origin/${base_branch}"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -30,6 +55,9 @@ jobs:
 
       - name: Run acceptance tests
         run: python tests/test_acceptance.py
+
+      - name: Run work_id unit tests
+        run: python tests/test_work_id.py
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1

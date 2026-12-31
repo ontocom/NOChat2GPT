@@ -1,1 +1,1 @@
-"""EIP-712 signing and simulated prize-key release."""
+"""EIP-712 signing, keccak256 work_id encoding, and simulated prize-key release."""
