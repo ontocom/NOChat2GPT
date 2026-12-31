@@ -1,5 +1,7 @@
 # 提交规范 / Submission rules
 
+Project purpose, authorization, and payout rules: [README.md](../README.md), [MANIFESTO.md](../MANIFESTO.md).
+
 ## 中文
 
 通过 Pull Request 提交明文验证文件即可。本仓库**不做防抢跑限制**。

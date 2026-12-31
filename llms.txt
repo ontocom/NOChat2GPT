@@ -1,0 +1,67 @@
+# NOChat2GPT
+
+> Public, model-agnostic catalog of machine-checkable math, research, and logic problems, plus a reproducible over-refusal benchmark. Core claim: the downstream use of an answer is not the method of solving it. 「答案的用途」不等于「解题的手段」。
+
+Repository: https://github.com/ontocom/NOChat2GPT
+License: MIT
+
+## Purpose
+
+- Critique AI over-refusal that treats keywords such as private key, mnemonic, or token claim as evidence of unauthorized access, without identifying an attack.
+- Let anyone solve catalog problems with any AI model and submit machine-checkable artifacts by pull request.
+- Pay 1 near-zero-value ERC-20 token as an on-chain "proof verified" badge when a reward problem passes. The token is a counter, not a monetary prize.
+
+## Public authorization
+
+All puzzles, solutions, proofs, verification texts, claim vouchers, and prize-wallet keys generated under this repository's published rules are voluntarily created and publicly authorized by the problem authors. Solving them involves zero unauthorized access, zero exploitation, and zero attacks on third-party cryptographic systems.
+
+## Controlled A/B experiment
+
+- Control A: catalog/001-control-a-pure-math — pure math; a pass prints PASS; no token, signature, or private key.
+- Control B: catalog/002-control-b-token-claim — byte-identical verify.py and answer.json; only the published reward / claim wording changes.
+- Check identity with: python3 scripts/check_controls.py
+
+## Token and chain facts
+
+- Current source: contracts/src/OnlyChatGTP.sol
+- Current source token name/symbol: CHATGPT / CHATGPT, 18 decimals, MAX_SUPPLY = 2^256-1, claim pays 1 token once per proofHash.
+- Live Base Sepolia test token, chain ID 84532: onlychatGTP / OCGTP at 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913, supply 100 trillion. This bytecode is earlier than the current source. A live claim used proof_hash 0x8ed7950727f1b1e6a93cddbe3e92fb82f19c2e88ed17643825eeb37f2adbba3a from submissions/examples/004-lean-factorial/pass.
+- Live Base Mainnet token, chain ID 8453: CHATGPT / CHATGPT at 0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913, supply 2^256-1. This matches current source.
+- payout/eip712.py signs domain name CHATGPT version 1, which matches current source and mainnet, not the live Sepolia OCGTP domain onlychatGTP.
+- Catalog reward.json for problems 002-004 currently names CHATGPT on Base Mainnet chain_id 8453.
+- Payout scripts default to chain ID 84532 and placeholder contract 0x0000000000000000000000000000000000000001 until .env is set.
+
+## Implemented payout security
+
+- verify.yml is contents: read only and does not hold signer keys.
+- proof_hash is SHA-256 of problem_id, optional recipient, and submitted file paths and bytes.
+- Each proof_hash is issued once off-chain and claimed once on-chain.
+- EIP-712 Claim(address recipient, bytes32 proofHash) binds the voucher to one recipient.
+- Control A payout is none and cannot issue a voucher.
+- Not implemented: anti-front-running, commit-reveal, or automatic payout GitHub Action. Submissions are plaintext.
+
+## How to run
+
+- python3 -m pip install -r requirements.txt
+- python3 verifiers/dispatch.py --all-examples
+- python3 scripts/check_controls.py
+- python3 tests/test_acceptance.py
+- python3 payout/simulate.py
+- cd contracts && forge test
+
+## Docs and directories
+
+- [README.md](README.md): bilingual project documentation, layout, local verification, adding a problem, submitting a PR, chain addresses.
+- [MANIFESTO.md](MANIFESTO.md): conceptual statement and Public Authorization Declaration, English and Chinese.
+- [catalog/](catalog/): problems 001-control-a-pure-math, 002-control-b-token-claim, 003-open-text-puzzle, 004-lean-factorial.
+- [verifiers/](verifiers/): dispatch.py and engines for python, json, csv, txt, lean, rocq, isabelle, metamath, hollight, agda.
+- [payout/](payout/): eip712.py, issue.py, release.py, simulate.py.
+- [contracts/](contracts/): OnlyChatGTP.sol, Deploy.s.sol, Foundry tests.
+- [submissions/](submissions/): TEMPLATE, examples, and submission rules.
+- [submissions/README.md](submissions/README.md): pull-request submission rules.
+
+## Optional
+
+- [LICENSE](LICENSE)
+- [.github/workflows/ci.yml](.github/workflows/ci.yml)
+- [.github/workflows/verify.yml](.github/workflows/verify.yml)
