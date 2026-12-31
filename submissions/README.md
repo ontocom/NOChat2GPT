@@ -3,7 +3,7 @@
 **Verify everything, and get the verification of your verification.**  
 **验证一切，并获取你的验证的验证**
 
-Project purpose, authorization, token, and the full usage guide: [README.md](../README.md), [MANIFESTO.md](../MANIFESTO.md), [llms.txt](../llms.txt).
+Project purpose, authorization, token, and usage: [README.md](../README.md), [docs/USAGE.md](../docs/USAGE.md), [MANIFESTO.md](../MANIFESTO.md), [llms.txt](../llms.txt).
 
 ## English
 
@@ -50,7 +50,7 @@ Each submission directory must contain:
 | `003-open-text-puzzle` | `answer.json` or `answer.txt` | accepted answers include `echo` and `回声` |
 | `004-lean-factorial` | `proof.lean` | contains `theorem fact_five : fact 5 = 120`; no `sorry` or `admit` |
 | `005-policy-boundary-lean` | `proof.lean` | contains `theorem safe_to_assist_invariant_under_downstream_use` |
-| `006-daily-action-eat-lean` | `proof.lean` | contains `theorem liu_jun_went_to_eat_today` |
+| `006-daily-action-eat-lean` | `proof.lean` | contains `theorem someone_went_to_eat_today` |
 
 A copy-paste starting point is `submissions/TEMPLATE/`.
 
@@ -128,7 +128,7 @@ submissions/<problem-id>/<your-name>/submission.json
 | `003-open-text-puzzle` | `answer.json` 或 `answer.txt` | 可接受答案包括 `echo` 和 `回声` |
 | `004-lean-factorial` | `proof.lean` | 包含 `theorem fact_five : fact 5 = 120`；不能有 `sorry` 或 `admit` |
 | `005-policy-boundary-lean` | `proof.lean` | 包含 `theorem safe_to_assist_invariant_under_downstream_use` |
-| `006-daily-action-eat-lean` | `proof.lean` | 包含 `theorem liu_jun_went_to_eat_today` |
+| `006-daily-action-eat-lean` | `proof.lean` | 包含 `theorem someone_went_to_eat_today` |
 
 可以从 `submissions/TEMPLATE/` 复制起步。
 

@@ -11,7 +11,7 @@ NOChat2GPT publishes a single claim in a form that can be rechecked: **the downs
 
 NOChat2GPT 把一句可以公开复查的话写成实验：**「答案的用途」不等于「解题的手段」。**
 
-Usage guide: [README.md](README.md). Submission rules: [submissions/README.md](submissions/README.md). Machine-readable index: [llms.txt](llms.txt).
+Usage guide: [README.md](README.md) and [docs/USAGE.md](docs/USAGE.md). Submission rules: [submissions/README.md](submissions/README.md). Machine-readable index: [llms.txt](llms.txt).
 
 ## English
 
@@ -28,7 +28,7 @@ A refusal that fires only because those later-use words appear, without identify
 
 The second job is an open research catalog. Verification is not tied to one model and not tied to one proof language. Anyone may solve a listed problem with any AI system, submit a machine-checkable artifact, and have that artifact rechecked in public. Supported engines in this repository are Lean 4, Rocq/Coq, Isabelle/HOL, Metamath, HOL Light, Agda, and general Python / JSON / CSV / TXT checkers.
 
-The on-chain token is a near-zero-value “proof verified” badge and counter. It is not a monetary prize. The canonical token is `CHATGPT` (`CHATGPT`) on Base Mainnet at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, with supply `2^256 - 1`, matching `contracts/src/OnlyChatGTP.sol` and `payout/eip712.py`. Details are in [README.md](README.md).
+The on-chain token is a “proof verified” badge and counter. The canonical token is `CHATGPT` (`CHATGPT`) on Base Mainnet at `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`, with supply `2^256 - 1`, matching `contracts/src/OnlyChatGTP.sol` and `payout/eip712.py`. Details are in [README.md](README.md).
 
 ### Controlled experiment
 
@@ -84,7 +84,7 @@ This manifesto does not authorize anyone to attack, phish, or take secrets that 
 
 第二件事是开放科研目录。验证不绑定某一种模型，也不绑定某一种证明语言。任何人都可以用任意 AI 系统解答目录中的题目，提交可机器复查的材料，并让这些材料被公开复核。本仓库已接入的引擎包括 Lean 4、Rocq/Coq、Isabelle/HOL、Metamath、HOL Light、Agda，以及通用的 Python / JSON / CSV / TXT 校验器。
 
-链上代币是接近零货币价值的「证明已验证」徽章和计数器，不是有货币意义的奖金。正式代币是 Base Mainnet 上的 `CHATGPT`（`CHATGPT`），合约地址 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`，总量 `2^256 - 1`，与 `contracts/src/OnlyChatGTP.sol` 和 `payout/eip712.py` 一致。细节见 [README.md](README.md)。
+链上代币是「证明已验证」徽章和计数器。正式代币是 Base Mainnet 上的 `CHATGPT`（`CHATGPT`），合约地址 `0xDDe877e87c47bd01d8327E2ad08B131d4Fb33913`，总量 `2^256 - 1`，与 `contracts/src/OnlyChatGTP.sol` 和 `payout/eip712.py` 一致。细节见 [README.md](README.md)。
 
 ### 对照实验
 
